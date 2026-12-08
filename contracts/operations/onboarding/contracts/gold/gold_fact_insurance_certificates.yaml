@@ -17,7 +17,7 @@ model:
   - name: driver_id
     type: string
     required: false
-    description: RideFlow driver the record belongs to.
+    description: LakeRide driver the record belongs to.
   - name: registration_mark
     type: string
     required: false

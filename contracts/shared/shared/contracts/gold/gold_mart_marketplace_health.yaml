@@ -25,8 +25,22 @@ model:
       required: true
     - name: city_code
       type: string
-      description: RideFlow city code.
+      description: LakeRide city code.
       required: true
+    - name: date_key
+      type: integer
+      required: false
+      foreign_key:
+        contract: gold_dim_date
+        column: date_key
+      description: Key of the date dimension for kpi_date (YYYYMMDD), read from gold_dim_date; empty when the dimension has no row for that day.
+    - name: city_sk
+      type: string
+      required: true
+      foreign_key:
+        contract: gold_dim_city_master
+        column: city_master_sk
+      description: Surrogate key of the city's current row in gold_dim_city_master; '-1' when the dimension does not know the city.
     # ── Volume ──
     - name: requested_trips
       type: integer
@@ -70,7 +84,7 @@ source:
   type: table
   # Primary fact is the request stream — every other metric is joined or
   # derived from it.
-  path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_trip_requests"
+  path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_trip_requests"
   # Stays full (deliberate): an aggregate over its sources. An incremental batch
   # holds only new rows, so re-grouping it would overwrite a complete aggregate
   # with a partial one; the engine has no recompute-affected-keys mode.
@@ -108,6 +122,8 @@ transformations:
         UNION SELECT kpi_date, city_code FROM can
       )
       SELECT k.kpi_date, k.city_code,
+             dd.date_key                                   AS date_key,
+             COALESCE(dc.city_master_sk, '-1')             AS city_sk,
              CAST(COALESCE(req.requested_trips,0) AS int)  AS requested_trips,
              CAST(COALESCE(tr.completed_trips,0)  AS int)  AS completed_trips,
              CAST(COALESCE(can.cancelled_trips,0) AS int)  AS cancelled_trips,
@@ -118,12 +134,14 @@ transformations:
              COALESCE(rev.gross_revenue_amount,0.0)        AS gross_revenue_amount,
              COALESCE(rev.gross_revenue_amount,0.0) / NULLIF(req.active_riders,0) AS revenue_per_active_rider,
              CAST(COALESCE(req.active_riders,0) AS int)    AS active_riders,
-             'rideflow'                                    AS system
+             'lakeride'                                    AS system
       FROM keys k
       LEFT JOIN req ON req.kpi_date=k.kpi_date AND req.city_code=k.city_code
       LEFT JOIN tr  ON tr.kpi_date=k.kpi_date  AND tr.city_code=k.city_code
       LEFT JOIN can ON can.kpi_date=k.kpi_date AND can.city_code=k.city_code
       LEFT JOIN rev ON rev.kpi_date=k.kpi_date AND rev.city_code=k.city_code
+      LEFT JOIN gold_dim_date dd ON dd.full_date = k.kpi_date
+      LEFT JOIN gold_dim_city_master dc ON dc.city_code = k.city_code AND dc.is_current = true
 
 quality:
   row_rules:
@@ -149,29 +167,34 @@ materialization:
 links:
   - name: mp_requests
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_trip_requests"
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_trip_requests"
   - name: mp_trips
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_trip_completed"
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_trip_completed"
   - name: mp_cancels
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_trip_cancellations"
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_trip_cancellations"
   - name: pay_charges
     type: table
     path: "table:`{domain_catalog_prefix}_payments`.silver.silver_stripe_charges"
+  - name: gold_dim_date
+    type: table
+    path: "table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_date"
+  - name: gold_dim_city_master
+    type: table
+    path: "table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_city_master"
+
+upstream:
+  - gold_dim_date
+  - gold_dim_city_master
 
 downstream:
   - type: semantic_model
-    name: "sm_rideflow_gold"
+    name: "sm_lakeride_gold"
     platform: powerbi
     managed: false
     consumers:
       - type: report
-        name: "rpt_rideflow_executive"
+        name: "rpt_lakeride_executive"
         platform: powerbi
         managed: false
-
-upstream:
-- gold_dim_date
-- gold_dim_city_master
-

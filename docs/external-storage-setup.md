@@ -1,7 +1,7 @@
-# External storage (AWS S3 / Azure / GCP) for the RideFlow landing zone
+# External storage (AWS S3 / Azure / GCP) for the LakeRide landing zone
 
 The project lands files on an internal stage in each domain database
-(`RIDEFLOW_DEV_<DOMAIN>.FILES.LANDING`), and Bronze loads them with `COPY INTO`. To keep
+(`LAKERIDE_DEV_<DOMAIN>.FILES.LANDING`), and Bronze loads them with `COPY INTO`. To keep
 landing files in your own bucket instead, point Snowflake at your cloud storage with a
 storage integration and an external stage.
 
@@ -129,7 +129,7 @@ loading files with `COPY INTO`. This project does not do that yet.
 ```sql
 CREATE EXTERNAL VOLUME iceberg_vol
   STORAGE_LOCATIONS = ((
-    NAME = 'rideflow'
+    NAME = 'lakeride'
     STORAGE_PROVIDER = '<S3|AZURE|GCS>'
     STORAGE_BASE_URL = '<s3://…|azure://…|gcs://…>/iceberg/'
     /* S3:  STORAGE_AWS_ROLE_ARN = '…'  |  AZURE: AZURE_TENANT_ID = '…' */
@@ -139,7 +139,7 @@ CREATE EXTERNAL VOLUME iceberg_vol
 
 ## Uploading the demo files to the bucket
 
-Snowflake `PUT` only targets *internal* stages, so the RideFlow files are uploaded to the
+Snowflake `PUT` only targets *internal* stages, so the LakeRide files are uploaded to the
 external bucket with the cloud's own tools/SDK, then the external tables read them:
 - **AWS:** `aws s3 cp --recursive` / boto3
 - **Azure:** `az storage blob upload-batch` / azcopy / `azure-storage-blob`

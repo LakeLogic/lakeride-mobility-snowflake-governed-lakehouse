@@ -55,6 +55,10 @@ model:
     type: date
     required: false
     description: 'Partition column: the calendar date of `created_at`.'
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: system
     type: string
     required: true
@@ -98,6 +102,7 @@ transformations:
       r.amount AS refunded_amount,
       COALESCE(d1.rider_profiles_sk, '-1') AS rider_sk,
       COALESCE(d2.currency_sk, '-1') AS currency_sk,
+      r.country_code,
       CAST(r.created_at AS DATE) AS created_date
     FROM source r
     LEFT JOIN gold_dim_rider_profiles d1
@@ -128,6 +133,7 @@ materialization:
   fact:
     type: transaction
   partition_by:
+  - country_code
   - created_date
 
 source:

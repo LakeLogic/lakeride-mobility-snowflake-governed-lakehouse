@@ -24,7 +24,7 @@ model:
   - name: driver_id
     type: string
     required: false
-    description: RideFlow driver the record belongs to.
+    description: LakeRide driver the record belongs to.
   - name: incident_datetime
     type: timestamp
     required: false
@@ -67,6 +67,14 @@ quality:
     sql: incident_id IS NOT NULL
     category: completeness
     description: incident_id is always present (never null).
+
+transformations:
+# Incident reports print UK date-times (29/03/2002 10:36), which the bronze extraction keeps as
+# text. Rewritten to an ISO timestamp, with functions every engine has, so the contract stays portable.
+- phase: pre
+  derive:
+    field: incident_datetime
+    sql: "CAST(CASE WHEN incident_datetime LIKE '__/__/____ __:__%' THEN concat(substr(incident_datetime, 7, 4), '-', substr(incident_datetime, 4, 2), '-', substr(incident_datetime, 1, 2), ' ', substr(incident_datetime, 12, 5), ':00') ELSE incident_datetime END AS TIMESTAMP)"
 
 dataset: silver_trust_safety_incident_reports
 

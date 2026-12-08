@@ -7,7 +7,7 @@ info:
   table_name: '{gold_layer}_dim_driver_360'
   description: >
     Per-driver 360 view assembled from THREE source domains:
-      * marketplace (silver_rideflow_driver_profiles) — identity, status, rating
+      * marketplace (silver_lakeride_driver_profiles) — identity, status, rating
       * operations  (silver_checkr_background_checks) — background check status
       * payments    (silver_stripe_payouts) — lifetime payout total
     Demonstrates the true cross-domain mart pattern via TransformationJoin.
@@ -20,7 +20,7 @@ model:
     # ── From marketplace driver_profiles (primary source) ────────────────
     - name: driver_id
       type: string
-      description: RideFlow driver the record belongs to.
+      description: LakeRide driver the record belongs to.
       required: true
     - name: full_name
       type: string
@@ -32,7 +32,7 @@ model:
       pii: true
     - name: city_code
       type: string
-      description: RideFlow city code.
+      description: LakeRide city code.
     - name: status
       type: string
       description: Driver's account status.
@@ -66,7 +66,7 @@ primary_key: [driver_id]
 #   abfss://marketplace@{storage_account}.dfs.core.windows.net/silver/...
 source:
   type: table
-  path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_driver_profiles"
+  path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_driver_profiles"
   # Stays full (deliberate): an aggregate over its sources. An incremental batch
   # holds only new rows, so re-grouping it would overwrite a complete aggregate
   # with a partial one; the engine has no recompute-affected-keys mode.
@@ -100,7 +100,7 @@ transformations:
              cv.completed_at                          AS verification_completed_at,
              COALESCE(pd.lifetime_payout_amount, 0.0) AS lifetime_payout_amount,
              CAST(pd.last_payout_date AS string)      AS last_payout_date,
-             'rideflow'                               AS system
+             'lakeride'                               AS system
       FROM mp_drivers d
       LEFT JOIN (SELECT * FROM cv WHERE rn = 1) cv ON cv.driver_id = d.driver_id
       LEFT JOIN pd ON pd.driver_id = d.driver_id
@@ -119,7 +119,7 @@ materialization:
 links:
   - name: mp_drivers
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_driver_profiles"
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_driver_profiles"
   - name: silver_checkr_background_checks
     type: table
     path: "table:`{domain_catalog_prefix}_operations`.silver.silver_checkr_background_checks"
@@ -129,6 +129,6 @@ links:
 
 downstream:
   - type: semantic_model
-    name: "sm_rideflow_gold"
+    name: "sm_lakeride_gold"
     platform: powerbi
     managed: false

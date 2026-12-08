@@ -1,0 +1,73 @@
+/// Daily marketplace health per city: trips requested, completed and cancelled. Synthetic data.
+/// From contracts/shared/shared/contracts/gold/gold_mart_marketplace_health.yaml.
+table gold_mart_marketplace_health
+	lineageTag: 857e2318-fd20-5243-a77f-24d3f04a5cbf
+
+	/// The contract metric 'Completion rate'.
+	measure 'Completion Rate' = DIVIDE(SUM(gold_mart_marketplace_health[completed_trips]), SUM(gold_mart_marketplace_health[requested_trips]))
+		formatString: 0.0%
+
+	/// The contract metric 'Cancellation rate'.
+	measure 'Cancellation Rate' = DIVIDE(SUM(gold_mart_marketplace_health[cancelled_trips]), SUM(gold_mart_marketplace_health[requested_trips]))
+		formatString: 0.0%
+
+	/// The contract metric 'Trips per active driver-day'.
+	measure 'Trips Per Active Driver Day' = DIVIDE(SUM(gold_mart_marketplace_health[completed_trips]), SUM(gold_mart_marketplace_health[active_drivers]))
+		formatString: 0.0
+
+	/// Day.
+	column kpi_date
+		dataType: dateTime
+		sourceColumn: kpi_date
+		summarizeBy: none
+		formatString: dd mmm yyyy
+
+	/// City code.
+	column city_code
+		dataType: string
+		sourceColumn: city_code
+		summarizeBy: none
+
+	/// Key of the city's current row.
+	column city_sk
+		dataType: string
+		sourceColumn: city_sk
+		summarizeBy: none
+		isHidden
+
+	/// Requested.
+	column requested_trips
+		dataType: int64
+		sourceColumn: requested_trips
+		summarizeBy: sum
+
+	/// Completed.
+	column completed_trips
+		dataType: int64
+		sourceColumn: completed_trips
+		summarizeBy: sum
+
+	/// Cancelled.
+	column cancelled_trips
+		dataType: int64
+		sourceColumn: cancelled_trips
+		summarizeBy: sum
+
+	/// Drivers who completed a trip that day.
+	column active_drivers
+		dataType: int64
+		sourceColumn: active_drivers
+		summarizeBy: none
+		isHidden
+
+	partition gold_mart_marketplace_health = m
+		mode: import
+		source =
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse),
+					Db = Source{[Name = DatabasePrefix & "_SHARED", Kind = "Database"]}[Data],
+					Raw = Db{[Name = "GOLD", Kind = "Schema"]}[Data]{[Name = "GOLD_MART_MARKETPLACE_HEALTH", Kind = "Table"]}[Data],
+					Table = Table.TransformColumnNames(Raw, Text.Lower),
+					Result = Table.SelectColumns(Table, {"kpi_date", "city_code", "city_sk", "requested_trips", "completed_trips", "cancelled_trips", "active_drivers"})
+				in
+					Result

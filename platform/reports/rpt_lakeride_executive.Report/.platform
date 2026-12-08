@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "rpt_lakeride_executive"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2b7f3d1a-8c4e-5f60-9a1b-3c5d7e9f0a12"
+  }
+}

@@ -1,0 +1,50 @@
+/// The calendar, one row per day.
+/// From contracts/reference/internal/contracts/gold/gold_dim_date.yaml.
+table gold_dim_date
+	lineageTag: 4a7a7abf-d52a-5616-8348-499706df3d20
+	dataCategory: Time
+
+	/// The day.
+	column full_date
+		dataType: dateTime
+		sourceColumn: full_date
+		summarizeBy: none
+		formatString: dd mmm yyyy
+		isKey
+
+	/// Mon to Sun.
+	column day_abbrev
+		dataType: string
+		sourceColumn: day_abbrev
+		summarizeBy: none
+		sortByColumn: iso_weekday
+
+	/// 1 = Monday, 7 = Sunday.
+	column iso_weekday
+		dataType: int64
+		sourceColumn: iso_weekday
+		summarizeBy: none
+
+	/// ISO week number.
+	column iso_week
+		dataType: int64
+		sourceColumn: iso_week
+		summarizeBy: none
+
+	/// Year and month, e.g. 2026-11.
+	column year_month
+		dataType: string
+		sourceColumn: year_month
+		summarizeBy: none
+
+	partition gold_dim_date = m
+		mode: import
+		source =
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse),
+					Db = Source{[Name = DatabasePrefix & "_REFERENCE", Kind = "Database"]}[Data],
+					Raw = Db{[Name = "GOLD", Kind = "Schema"]}[Data]{[Name = "GOLD_DIM_DATE", Kind = "Table"]}[Data],
+					Table = Table.TransformColumnNames(Raw, Text.Lower),
+					Result = Table.SelectColumns(Table, {"full_date", "day_abbrev", "iso_weekday", "iso_week", "year_month"})
+				in
+					Result

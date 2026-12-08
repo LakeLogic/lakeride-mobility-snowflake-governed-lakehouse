@@ -54,7 +54,7 @@ model:
   - name: driver_id
     type: string
     required: true
-    description: RideFlow driver the record belongs to.
+    description: LakeRide driver the record belongs to.
 
 materialization:
   strategy: overwrite
@@ -92,3 +92,11 @@ source:
 
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+transformations:
+# Receipts print UK dates (30/05/2026), which the bronze extraction keeps as text. Rewritten to
+# an ISO date, with functions every engine has, so the contract stays portable.
+- phase: pre
+  derive:
+    field: receipt_date
+    sql: "CAST(CASE WHEN receipt_date LIKE '__/__/____' THEN concat(substr(receipt_date, 7, 4), '-', substr(receipt_date, 4, 2), '-', substr(receipt_date, 1, 2)) ELSE receipt_date END AS DATE)"

@@ -2,6 +2,7 @@ version: 1.0.0
 
 info:
   title: Bronze — Salesforce Accounts
+  description: Salesforce account records landed as delivered, one row per account per load.
   target_layer: bronze
   table_name: '{bronze_layer}_salesforce_accounts'
   domain: business
@@ -41,9 +42,9 @@ model:
   - name: OwnerId
     type: string
     description: Salesforce user who owns the record.
-  - name: RideFlow_Account_Code__c
+  - name: LakeRide_Account_Code__c
     type: string
-    description: RideFlow's own code for the business account (custom field).
+    description: LakeRide's own code for the business account (custom field).
   - name: CreatedDate
     type: string
     description: When the record was created in Salesforce.

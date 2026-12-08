@@ -9,7 +9,7 @@ info:
     Customer Acquisition Cost (CAC) per (kpi_date, channel, campaign).
     Channel spend comes from the three marketing campaign Silver tables
     (google_ads, meta_ads, hubspot email + push); attributed new-rider
-    count comes from silver_rideflow_rider_profiles joined on
+    count comes from silver_lakeride_rider_profiles joined on
     acquisition_campaign_id. CAC = spend ÷ attributed_riders.
   target_layer: gold
   domain: shared
@@ -135,24 +135,24 @@ links:
 
 downstream:
   - type: semantic_model
-    name: "sm_rideflow_gold"
+    name: "sm_lakeride_gold"
     platform: powerbi
     managed: false
     consumers:
       - type: report
-        name: "rpt_rideflow_executive"
+        name: "rpt_lakeride_executive"
         platform: powerbi
         managed: false
   - type: semantic_model
-    name: "sm_rideflow_marketing"
+    name: "sm_lakeride_marketing"
     platform: powerbi
     managed: false
     consumers:
       - type: report
-        name: "rpt_rideflow_acquisition_cost"
+        name: "rpt_lakeride_acquisition_cost"
         platform: powerbi
         managed: false
       - type: report
-        name: "rpt_rideflow_channel_spend"
+        name: "rpt_lakeride_channel_spend"
         platform: powerbi
         managed: false

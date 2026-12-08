@@ -36,6 +36,9 @@ model:
     type: string
     description: The currency in which the charge amount is denominated. Needed to
       interpret amounts correctly across markets.
+  - name: country_code
+    type: string
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: status
     type: string
     description: Current state of the payment (for example succeeded, pending or failed).

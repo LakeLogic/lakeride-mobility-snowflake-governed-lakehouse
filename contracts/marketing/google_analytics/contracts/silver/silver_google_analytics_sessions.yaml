@@ -94,11 +94,9 @@ quality:
     category: completeness
     description: session_id is always present (never null).
   - name: device_category_accepted_values
-    sql: device_category IS NULL OR device_category IN ('Automotive', 'Books', 'Clothing',
-      'Electronics', 'Finance', 'Food', 'Health', 'Home', 'Sports', 'Travel')
+    sql: device_category IS NULL OR device_category IN ('desktop', 'mobile', 'tablet')
     category: validity
-    description: 'device_category is one of: Automotive, Books, Clothing, Electronics,
-      Finance, Food, Health, Home, Sports, Travel when present.'
+    description: 'device_category is one of: desktop, mobile, tablet when present.'
   - name: page_views_range_min
     sql: page_views IS NULL OR page_views >= 0
     category: validity

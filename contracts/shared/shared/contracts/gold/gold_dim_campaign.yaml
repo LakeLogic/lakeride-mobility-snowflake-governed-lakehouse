@@ -1,0 +1,109 @@
+version: 1.0.0
+
+info:
+  data_product: campaign_reach
+  data_product_output: dim_campaign
+  title: "Gold — Dim Campaign"
+  table_name: '{gold_layer}_dim_campaign'
+  description: >
+    One row per marketing campaign, across every channel that runs it. Google Ads, Meta Ads
+    and HubSpot email share one campaign ID (CMP001 and so on), so a campaign that runs as an
+    ad and as an email is one row here. Push notifications and web sessions carry only the
+    campaign's name, which gold_fact_campaign_touch maps to this row by name. The row with
+    campaign_sk '-1' stands for a contact whose campaign is not in any campaign source.
+  target_layer: gold
+  domain: shared
+  system: shared
+
+primary_key: [campaign_sk]
+
+model:
+  fields:
+    - name: campaign_sk
+      type: string
+      required: true
+      description: "Key of the campaign: its campaign ID, or '-1' for a campaign not identified."
+    - name: campaign_id
+      type: string
+      description: Campaign ID shared by the ad platforms and HubSpot.
+    - name: campaign_name
+      type: string
+      required: true
+      description: Name of the campaign as the marketing team set it up.
+    - name: channels
+      type: string
+      description: "Channels that ran the campaign, comma-separated: email, google_ads, meta_ads."
+    - name: channel_count
+      type: integer
+      description: Number of channels that ran the campaign.
+    - name: first_active_date
+      type: date
+      description: First day the campaign spent or sent.
+    - name: last_active_date
+      type: date
+      description: Last day the campaign spent or sent.
+    - name: system
+      type: string
+      required: true
+      description: Source system this row came from
+
+source:
+  type: table
+  path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_hubspot_email_campaigns"
+  # Rebuilt in full: a campaign's channels and dates span every source.
+  load_mode: full
+
+transformations:
+  - phase: pre
+    sql: |
+      WITH c AS (
+        SELECT campaign_id, campaign_name, 'google_ads' AS channel, to_date(date) AS d FROM mkt_google_ads
+        UNION ALL
+        SELECT campaign_id, campaign_name, 'meta_ads' AS channel, to_date(date) AS d FROM mkt_meta_ads
+        UNION ALL
+        SELECT campaign_id, campaign_name, 'email' AS channel, to_date(sent_at) AS d FROM mkt_hubspot_email
+      ),
+      k AS (
+        SELECT campaign_id,
+               MAX(campaign_name)                                  AS campaign_name,
+               array_join(array_sort(collect_set(channel)), ', ')  AS channels,
+               CAST(size(collect_set(channel)) AS int)              AS channel_count,
+               MIN(d)                                               AS first_active_date,
+               MAX(d)                                               AS last_active_date
+        FROM c
+        WHERE campaign_id IS NOT NULL
+        GROUP BY campaign_id
+      )
+      SELECT campaign_id AS campaign_sk, campaign_id, campaign_name, channels, channel_count,
+             first_active_date, last_active_date, 'shared' AS system
+      FROM k
+      UNION ALL
+      SELECT '-1', CAST(NULL AS string), 'Campaign not identified', CAST(NULL AS string),
+             CAST(0 AS int), CAST(NULL AS date), CAST(NULL AS date), 'shared'
+
+quality:
+  row_rules:
+    - name: campaign_name_present
+      category: completeness
+      sql: "campaign_name IS NOT NULL"
+  dataset_rules:
+    - unique:
+        columns: [campaign_sk]
+      name: campaign_sk_unique
+      category: uniqueness
+      description: No two rows share the same campaign_sk.
+
+materialization:
+  strategy: overwrite
+  format: delta
+
+links:
+  - name: mkt_google_ads
+    type: table
+    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_google_ads_campaigns"
+  - name: mkt_meta_ads
+    type: table
+    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_meta_ads_campaigns"
+  - name: mkt_hubspot_email
+    type: table
+    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_hubspot_email_campaigns"

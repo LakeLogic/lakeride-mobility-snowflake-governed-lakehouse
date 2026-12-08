@@ -5,4 +5,4 @@
 USE DATABASE {{DB}};
 CREATE SCHEMA IF NOT EXISTS "pipeline_data";
 USE SCHEMA "pipeline_data";
-CREATE OR REPLACE TASK "pl_data_business_salesforce" WAREHOUSE = {{WH}} COMMENT = 'pl_data_business_salesforce' AS EXECUTE NOTEBOOK {{DB}}."pipeline"."nb_pipeline_driver"('domain=business system=salesforce layer=all db={{DB}}');
+CREATE OR REPLACE TASK "pl_data_business_salesforce" WAREHOUSE = {{WH}} COMMENT = 'pl_data_business_salesforce' AS EXECUTE NOTEBOOK PROJECT {{DB}}."pipeline"."lakehouse" MAIN_FILE = 'platform/snowflake/notebooks/nb_pipeline_driver.ipynb' COMPUTE_POOL = '{{POOL}}' QUERY_WAREHOUSE = '{{WH}}' RUNTIME = 'V2.2-CPU-PY3.11' ARGUMENTS = 'domain=business system=salesforce layer=all db={{DB}} environment={{ENV}}';

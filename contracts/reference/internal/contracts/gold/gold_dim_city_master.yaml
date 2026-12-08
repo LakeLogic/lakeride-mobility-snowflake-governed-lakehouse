@@ -37,6 +37,26 @@ model:
     required: false
     description: The code for the country this city belongs to, used for grouping
       and regional reporting.
+  - name: region
+    type: string
+    required: false
+    description: The region within the country (for example London, North West, Île-de-France).
+  - name: county
+    type: string
+    required: false
+    description: The county, department or province the town sits in.
+  - name: centre_lat
+    type: float
+    required: false
+    description: Latitude of the town centre.
+  - name: centre_lng
+    type: float
+    required: false
+    description: Longitude of the town centre.
+  - name: population
+    type: integer
+    required: false
+    description: Resident population, which weights how busy the market is.
   - name: timezone
     type: string
     required: false

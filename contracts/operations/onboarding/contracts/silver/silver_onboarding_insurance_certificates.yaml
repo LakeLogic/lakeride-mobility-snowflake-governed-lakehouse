@@ -20,7 +20,7 @@ model:
   - name: driver_id
     type: string
     required: true
-    description: RideFlow driver the record belongs to.
+    description: LakeRide driver the record belongs to.
   - name: registration_mark
     type: string
     required: false
@@ -51,6 +51,18 @@ quality:
     sql: driver_id IS NOT NULL
     category: completeness
     description: driver_id is always present (never null).
+
+transformations:
+# Certificates print cover dates in words (13 December 1988), which the bronze extraction keeps as
+# text. Parsed with Spark's to_timestamp: these contracts run on Spark platforms.
+- phase: pre
+  derive:
+    field: cover_start
+    sql: "COALESCE(to_timestamp(cover_start, 'd MMMM yyyy'), CAST(cover_start AS TIMESTAMP))"
+- phase: pre
+  derive:
+    field: cover_end
+    sql: "COALESCE(to_timestamp(cover_end, 'd MMMM yyyy'), CAST(cover_end AS TIMESTAMP))"
 
 dataset: silver_onboarding_insurance_certificates
 

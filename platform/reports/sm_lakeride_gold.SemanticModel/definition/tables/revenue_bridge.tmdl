@@ -1,0 +1,39 @@
+/// Steps from gross revenue to net revenue: platform commission plus the driver share make up gross; refunds come off.
+/// A model table, not a Gold contract: it holds only the step names. Amounts come from gold_fact_revenue_daily.
+table revenue_bridge
+	lineageTag: 48b03e09-e1c9-58ac-b2fa-f898f9e06381
+
+	/// Signed amount of a step; the 'Net revenue' row is the stored figure.
+	measure 'Bridge Amount' = SWITCH(SELECTEDVALUE(revenue_bridge[step_order]), 1, [Platform Commission], 2, [Driver Share Of Gross], 3, -[Refund Amount], 4, [Net Revenue])
+		formatString: £#,0
+
+	/// The waterfall's bars: the three steps; the chart's total bar is their sum.
+	measure 'Waterfall Amount' = IF(SELECTEDVALUE(revenue_bridge[step_order]) < 4, [Bridge Amount])
+		formatString: £#,0
+
+	/// Stored net revenue less (gross revenue - refunds). Zero when the bridge closes.
+	measure 'Bridge Residual' = [Net Revenue] - ([Gross Revenue] - [Refund Amount])
+		formatString: £#,0
+
+	/// Order of the step.
+	column step_order
+		dataType: int64
+		sourceColumn: [step_order]
+		summarizeBy: none
+
+	/// The step.
+	column step
+		dataType: string
+		sourceColumn: [step]
+		summarizeBy: none
+		sortByColumn: step_order
+
+	/// What the step is.
+	column reason
+		dataType: string
+		sourceColumn: [reason]
+		summarizeBy: none
+
+	partition revenue_bridge = calculated
+		mode: import
+		source = DATATABLE("step_order", INTEGER, "step", STRING, "reason", STRING, {{1, "Platform commission", "The platform's take from gross revenue."}, {2, "Driver share of gross", "Gross revenue less the platform's take."}, {3, "Refunds", "Refunds against the day's charges."}, {4, "Net revenue", "The stored figure: gross revenue less refunds."}})

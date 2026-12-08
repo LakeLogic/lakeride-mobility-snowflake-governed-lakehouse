@@ -1,0 +1,21 @@
+relationship e390bba5-36c8-5b01-8ab5-32f3cd901263
+	fromColumn: gold_fact_revenue_daily.kpi_date
+	toColumn: gold_dim_date.full_date
+	relyOnReferentialIntegrity
+
+relationship 2df9ae8c-6f4e-54ce-9009-a474c3b1681a
+	fromColumn: gold_mart_marketplace_health.kpi_date
+	toColumn: gold_dim_date.full_date
+	relyOnReferentialIntegrity
+
+relationship 2272a8b5-ef8c-5fc6-9b98-897a4ec7bad4
+	fromColumn: gold_fact_revenue_daily.city_sk
+	toColumn: gold_dim_city_master.city_master_sk
+
+relationship a46d876b-d8d3-5d3d-9714-0019587a9325
+	fromColumn: gold_mart_marketplace_health.city_sk
+	toColumn: gold_dim_city_master.city_master_sk
+
+relationship 8cc6cfde-c5e0-5f35-8ce9-beedf4dae588
+	fromColumn: gold_fact_revenue_daily.vehicle_type_sk
+	toColumn: gold_dim_vehicle_type.vehicle_type_sk

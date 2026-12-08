@@ -1,0 +1,254 @@
+version: 1.0.0
+
+info:
+  data_product: campaign_reach
+  data_product_output: fact_campaign_touch
+  title: "Gold — Fact Campaign Touch"
+  table_name: '{gold_layer}_fact_campaign_touch'
+  description: >
+    One row per contact a campaign made with a person: an email sent, opened, clicked,
+    bounced or unsubscribed; a push sent, delivered or opened; a web visit that arrived from a
+    campaign. Built from the HubSpot email and push tables and the Google Analytics sessions,
+    so "which campaigns reached riders, drivers or prospects" is one query across channels.
+    Each source row becomes one row per milestone it reached; an empty milestone makes no row.
+
+    How a contact finds its campaign: email by campaign ID; push and web by the campaign's
+    name, matched to gold_dim_campaign (campaign_sk '-1' when no campaign has that name).
+    Names repeat across campaign IDs, so a named contact takes the namesake active on its
+    day, else the nearest in time, else the lowest ID; it is never counted twice.
+
+    How a contact finds its person: email by the recipient's email (hashed, as in
+    gold_dim_customer); push by rider ID; web by the signed-in user ID, which is the rider ID.
+    A contact who is not yet a customer gets customer_sk '-1' and participant_role
+    'prospect'. contact_key still tells prospects apart (a hash of their email, device token
+    or analytics ID), so people reached can be counted without knowing who they are.
+
+    Ad spend is not here: the ad platforms report per campaign and day, not per person. Join
+    their spend to gold_dim_campaign on campaign_id.
+  target_layer: gold
+  domain: shared
+  system: shared
+
+primary_key: [touch_id]
+
+model:
+  fields:
+    - name: touch_id
+      type: string
+      required: true
+      description: "Key of the contact: a hash of its channel, source record and touch type."
+    - name: campaign_sk
+      type: string
+      required: true
+      foreign_key:
+        contract: gold_dim_campaign
+        column: campaign_sk
+      description: "Campaign that made the contact; '-1' when the campaign is not identified."
+    - name: customer_sk
+      type: string
+      required: true
+      foreign_key:
+        contract: gold_dim_customer
+        column: customer_sk
+      description: "Customer contacted; '-1' when the person is not yet a customer."
+    - name: contact_key
+      type: string
+      required: true
+      description: >
+        The person contacted, also for prospects: the customer_sk when known, otherwise a hash
+        of the email, device token or analytics ID. Count distinct values for people reached.
+    - name: participant_role
+      type: string
+      required: true
+      description: "rider | driver | rider and driver | prospect, from gold_dim_customer."
+    - name: channel
+      type: string
+      required: true
+      description: "email | push | web"
+    - name: touch_type
+      type: string
+      required: true
+      description: "sent | delivered | opened | clicked | bounced | unsubscribed | visited"
+    - name: touch_at
+      type: timestamp
+      required: true
+      description: When the contact happened.
+    - name: touch_date
+      type: date
+      required: true
+      description: Calendar day of touch_at.
+    - name: source_record_id
+      type: string
+      required: true
+      description: >
+        The source row: the notification ID, the session ID, or for email (which has no ID) a
+        hash of the campaign ID and recipient.
+    - name: system
+      type: string
+      required: true
+      description: "Source system: hubspot or google_analytics."
+
+source:
+  type: table
+  path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_hubspot_email_campaigns"
+  # Rebuilt in full: contacts are resolved against the current campaign and customer rows.
+  load_mode: full
+
+transformations:
+  - phase: pre
+    sql: |
+      WITH camp AS (
+        SELECT campaign_sk, lower(trim(campaign_name)) AS name_key, first_active_date, last_active_date
+        FROM dim_campaign WHERE campaign_sk <> '-1'
+      ),
+      cust AS (SELECT customer_sk, rider_id, customer_role FROM dim_customer WHERE customer_sk <> '-1'),
+      em AS (
+        SELECT e.campaign_id,
+               sha2(lower(trim(e.recipient_email)), 256)                                     AS email_key,
+               sha2(concat_ws('|', e.campaign_id, lower(trim(e.recipient_email))), 256)      AS rec_id,
+               CAST(e.sent_at AS timestamp) AS sent_at, CAST(e.opened_at AS timestamp) AS opened_at,
+               CAST(e.clicked_at AS timestamp) AS clicked_at,
+               CAST(e.bounced AS boolean) AS bounced, CAST(e.unsubscribed AS boolean) AS unsubscribed
+        FROM mkt_email e
+      ),
+      em_t AS (
+        SELECT rec_id, campaign_id, email_key, 'sent' AS touch_type, sent_at AS touch_at FROM em
+        UNION ALL SELECT rec_id, campaign_id, email_key, 'opened', opened_at FROM em
+        UNION ALL SELECT rec_id, campaign_id, email_key, 'clicked', clicked_at FROM em
+        UNION ALL SELECT rec_id, campaign_id, email_key, 'bounced', sent_at FROM em WHERE bounced
+        UNION ALL SELECT rec_id, campaign_id, email_key, 'unsubscribed', COALESCE(clicked_at, opened_at, sent_at)
+                  FROM em WHERE unsubscribed
+      ),
+      email_rows AS (
+        SELECT t.rec_id AS source_record_id, 'email' AS channel, t.touch_type, t.touch_at, 'hubspot' AS system,
+               COALESCE(c.campaign_sk, '-1') AS campaign_sk,
+               COALESCE(u.customer_sk, '-1') AS customer_sk,
+               COALESCE(u.customer_sk, t.email_key) AS contact_key,
+               COALESCE(u.customer_role, 'prospect') AS participant_role
+        FROM em_t t
+        LEFT JOIN dim_campaign c ON c.campaign_sk = t.campaign_id
+        LEFT JOIN cust u ON u.customer_sk = t.email_key
+        WHERE t.touch_at IS NOT NULL
+      ),
+      -- Push and web name their campaign, and names repeat across campaign IDs. Each record
+      -- takes ONE campaign: the one active on the record's day, else the nearest, else the
+      -- lowest ID. Matching on the name alone would count the record once per namesake.
+      named AS (
+        SELECT 'push' AS channel, notification_id AS source_record_id, lower(trim(campaign_name)) AS name_key,
+               CAST(sent_at AS timestamp) AS at
+        FROM mkt_push
+        UNION ALL
+        SELECT 'web', session_id, lower(trim(traffic_campaign)), CAST(session_start AS timestamp)
+        FROM mkt_sessions
+        WHERE traffic_campaign IS NOT NULL AND trim(traffic_campaign) <> ''
+      ),
+      named_camp AS (
+        SELECT channel, source_record_id, campaign_sk FROM (
+          SELECT n.channel, n.source_record_id, c.campaign_sk,
+                 row_number() OVER (
+                   PARTITION BY n.channel, n.source_record_id
+                   ORDER BY CASE WHEN to_date(n.at) BETWEEN c.first_active_date AND c.last_active_date THEN 0 ELSE 1 END,
+                            LEAST(abs(datediff(to_date(n.at), c.first_active_date)),
+                                  abs(datediff(to_date(n.at), c.last_active_date))),
+                            c.campaign_sk) AS rn
+          FROM named n JOIN camp c ON c.name_key = n.name_key
+        ) WHERE rn = 1
+      ),
+      pu AS (
+        SELECT notification_id, rider_id, device_token,
+               CAST(sent_at AS timestamp) AS sent_at, CAST(delivered_at AS timestamp) AS delivered_at,
+               CAST(opened_at AS timestamp) AS opened_at
+        FROM mkt_push
+      ),
+      pu_t AS (
+        SELECT notification_id, rider_id, device_token, 'sent' AS touch_type, sent_at AS touch_at FROM pu
+        UNION ALL SELECT notification_id, rider_id, device_token, 'delivered', delivered_at FROM pu
+        UNION ALL SELECT notification_id, rider_id, device_token, 'opened', opened_at FROM pu
+      ),
+      push_rows AS (
+        SELECT t.notification_id AS source_record_id, 'push' AS channel, t.touch_type, t.touch_at, 'hubspot' AS system,
+               COALESCE(c.campaign_sk, '-1') AS campaign_sk,
+               COALESCE(u.customer_sk, '-1') AS customer_sk,
+               COALESCE(u.customer_sk, sha2(COALESCE(t.device_token, t.notification_id), 256)) AS contact_key,
+               COALESCE(u.customer_role, 'prospect') AS participant_role
+        FROM pu_t t
+        LEFT JOIN named_camp c ON c.channel = 'push' AND c.source_record_id = t.notification_id
+        LEFT JOIN cust u ON u.rider_id = t.rider_id
+        WHERE t.touch_at IS NOT NULL
+      ),
+      web_rows AS (
+        SELECT s.session_id AS source_record_id, 'web' AS channel, 'visited' AS touch_type,
+               CAST(s.session_start AS timestamp) AS touch_at, 'google_analytics' AS system,
+               COALESCE(c.campaign_sk, '-1') AS campaign_sk,
+               COALESCE(u.customer_sk, '-1') AS customer_sk,
+               COALESCE(u.customer_sk, sha2(COALESCE(s.user_pseudo_id, s.session_id), 256)) AS contact_key,
+               COALESCE(u.customer_role, 'prospect') AS participant_role
+        FROM mkt_sessions s
+        LEFT JOIN named_camp c ON c.channel = 'web' AND c.source_record_id = s.session_id
+        LEFT JOIN cust u ON u.rider_id = s.user_id
+        WHERE s.traffic_campaign IS NOT NULL AND trim(s.traffic_campaign) <> ''
+          AND s.session_start IS NOT NULL
+      ),
+      allr AS (SELECT * FROM email_rows UNION ALL SELECT * FROM push_rows UNION ALL SELECT * FROM web_rows)
+      SELECT sha2(concat_ws('|', channel, source_record_id, touch_type), 256) AS touch_id,
+             campaign_sk, customer_sk, contact_key, participant_role, channel, touch_type,
+             touch_at, to_date(touch_at) AS touch_date, source_record_id, system
+      FROM allr
+
+quality:
+  row_rules:
+    - name: valid_channel
+      category: validity
+      sql: "channel IN ('email', 'push', 'web')"
+    - name: valid_touch_type
+      category: validity
+      sql: "touch_type IN ('sent', 'delivered', 'opened', 'clicked', 'bounced', 'unsubscribed', 'visited')"
+    - name: valid_participant_role
+      category: validity
+      sql: "participant_role IN ('rider', 'driver', 'rider and driver', 'prospect')"
+    - name: prospect_has_no_customer
+      category: consistency
+      sql: "(participant_role = 'prospect') = (customer_sk = '-1')"
+  dataset_rules:
+    - unique:
+        columns: [touch_id]
+      name: touch_id_unique
+      category: uniqueness
+      description: No two rows share the same touch_id.
+    - name: campaign_sk_unknown_member_rows
+      sql: SELECT COUNT(*) FROM {dataset} WHERE campaign_sk = '-1'
+      must_be_less_than: 1
+      severity: warning
+      category: consistency
+      description: Contacts whose campaign name matched no campaign in gold_dim_campaign.
+
+materialization:
+  strategy: overwrite
+  format: delta
+
+links:
+  - name: mkt_email
+    type: table
+    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_hubspot_email_campaigns"
+  - name: mkt_push
+    type: table
+    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_hubspot_push_notifications"
+  - name: mkt_sessions
+    type: table
+    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_google_analytics_sessions"
+  - name: dim_campaign
+    type: table
+    path: "table:{gold_root}.{gold_layer}_dim_campaign"
+  - name: dim_customer
+    type: table
+    path: "table:{gold_root}.{gold_layer}_dim_customer"
+
+upstream:
+  - gold_dim_campaign
+  - gold_dim_customer
+
+downstream:
+  - type: semantic_model
+    name: "sm_lakeride_marketing"
+    platform: powerbi
+    managed: false

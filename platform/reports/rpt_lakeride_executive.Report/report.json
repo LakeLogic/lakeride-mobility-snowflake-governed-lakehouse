@@ -1,0 +1,395 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/1.0.0/schema.json",
+  "config": "{\"version\": \"5.43\", \"themeCollection\": {\"baseTheme\": {\"name\": \"CY24SU10\"}}, \"settings\": {\"defaultFilterActionIsDataFilter\": true}}",
+  "layoutOptimization": 0,
+  "sections": [
+    {
+      "name": "page00",
+      "displayName": "Trading",
+      "width": 1280,
+      "height": 720,
+      "config": "{\"visibility\": 0}",
+      "displayOption": 1,
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 24,
+          "y": 8,
+          "z": 0,
+          "width": 396,
+          "height": 84,
+          "config": "{\"name\": \"p0t\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 8, \"z\": 0, \"width\": 396, \"height\": 84}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Trading\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\"}}]}, {\"textRuns\": [{\"value\": \"LakeRide, a fictional ride-hailing company. Synthetic data, pounds. Vehicle type filters revenue only; the marketplace is per city.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}"
+        },
+        {
+          "x": 430,
+          "y": 4,
+          "z": 24,
+          "width": 316,
+          "height": 92,
+          "config": "{\"name\": \"p0fsd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 430, \"y\": 4, \"z\": 24, \"width\": 316, \"height\": 92}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_date.full_date\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Dates'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"date\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}], \"slider\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}"
+        },
+        {
+          "x": 760,
+          "y": 12,
+          "z": 20,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p0fs0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 760, \"y\": 12, \"z\": 20, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_city_master.region\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"region\"}, \"Name\": \"gold_dim_city_master.region\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Region'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 928,
+          "y": 12,
+          "z": 21,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p0fs1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 928, \"y\": 12, \"z\": 21, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_city_master.city_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}, \"Name\": \"gold_dim_city_master.city_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'City'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 1096,
+          "y": 12,
+          "z": 22,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p0fs2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1096, \"y\": 12, \"z\": 22, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_vehicle_type.vehicle_type_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"v\", \"Entity\": \"gold_dim_vehicle_type\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"vehicle_type_name\"}, \"Name\": \"gold_dim_vehicle_type.vehicle_type_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Vehicle type'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 100,
+          "z": 1,
+          "width": 240,
+          "height": 96,
+          "config": "{\"name\": \"p0c0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 100, \"z\": 1, \"width\": 240, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Gross Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Gross Revenue\"}, \"Name\": \"gold_fact_revenue_daily.Gross Revenue\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Gross revenue'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 272,
+          "y": 100,
+          "z": 2,
+          "width": 240,
+          "height": 96,
+          "config": "{\"name\": \"p0c1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 272, \"y\": 100, \"z\": 2, \"width\": 240, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Net Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Net Revenue\"}, \"Name\": \"gold_fact_revenue_daily.Net Revenue\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Net revenue'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 520,
+          "y": 100,
+          "z": 3,
+          "width": 240,
+          "height": 96,
+          "config": "{\"name\": \"p0c2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 520, \"y\": 100, \"z\": 3, \"width\": 240, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Take Rate\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Take Rate\"}, \"Name\": \"gold_fact_revenue_daily.Take Rate\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Take rate'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 768,
+          "y": 100,
+          "z": 4,
+          "width": 240,
+          "height": 96,
+          "config": "{\"name\": \"p0c3\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 768, \"y\": 100, \"z\": 4, \"width\": 240, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Charged Trips\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Charged Trips\"}, \"Name\": \"gold_fact_revenue_daily.Charged Trips\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Charged trips'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 1016,
+          "y": 100,
+          "z": 5,
+          "width": 240,
+          "height": 96,
+          "config": "{\"name\": \"p0c4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1016, \"y\": 100, \"z\": 5, \"width\": 240, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_mart_marketplace_health.Completion Rate\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"h\", \"Entity\": \"gold_mart_marketplace_health\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"h\"}}, \"Property\": \"Completion Rate\"}, \"Name\": \"gold_mart_marketplace_health.Completion Rate\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Completion rate'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 212,
+          "z": 6,
+          "width": 760,
+          "height": 488,
+          "config": "{\"name\": \"p0day\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 212, \"z\": 6, \"width\": 760, \"height\": 488}}], \"singleVisual\": {\"visualType\": \"columnChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_date.full_date\"}], \"Y\": [{\"queryRef\": \"gold_fact_revenue_daily.Net Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}, {\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Net Revenue\"}, \"Name\": \"gold_fact_revenue_daily.Net Revenue\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Net revenue by day'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_revenue_daily.Net Revenue\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 800,
+          "y": 212,
+          "z": 7,
+          "width": 456,
+          "height": 488,
+          "config": "{\"name\": \"p0wk\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 800, \"y\": 212, \"z\": 7, \"width\": 456, \"height\": 488}}], \"singleVisual\": {\"visualType\": \"clusteredColumnChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_date.day_abbrev\"}], \"Y\": [{\"queryRef\": \"gold_fact_revenue_daily.Average Daily Net Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}, {\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"day_abbrev\"}, \"Name\": \"gold_dim_date.day_abbrev\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Average Daily Net Revenue\"}, \"Name\": \"gold_fact_revenue_daily.Average Daily Net Revenue\"}], \"OrderBy\": [{\"Direction\": 0, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"iso_weekday\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Average net revenue by weekday'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_revenue_daily.Average Daily Net Revenue\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"axisType\": {\"expr\": {\"Literal\": {\"Value\": \"'Categorical'\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        }
+      ]
+    },
+    {
+      "name": "page01",
+      "displayName": "Cities",
+      "width": 1280,
+      "height": 720,
+      "config": "{\"visibility\": 0}",
+      "displayOption": 1,
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 24,
+          "y": 8,
+          "z": 0,
+          "width": 396,
+          "height": 84,
+          "config": "{\"name\": \"p1t\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 8, \"z\": 0, \"width\": 396, \"height\": 84}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Cities\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\"}}]}, {\"textRuns\": [{\"value\": \"LakeRide, a fictional ride-hailing company. Synthetic data, pounds. Where revenue comes from, and how each city's marketplace performs.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}"
+        },
+        {
+          "x": 430,
+          "y": 4,
+          "z": 24,
+          "width": 316,
+          "height": 92,
+          "config": "{\"name\": \"p1fsd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 430, \"y\": 4, \"z\": 24, \"width\": 316, \"height\": 92}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_date.full_date\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Dates'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"date\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}], \"slider\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}"
+        },
+        {
+          "x": 760,
+          "y": 12,
+          "z": 20,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p1fs0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 760, \"y\": 12, \"z\": 20, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_city_master.region\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"region\"}, \"Name\": \"gold_dim_city_master.region\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Region'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 928,
+          "y": 12,
+          "z": 21,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p1fs1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 928, \"y\": 12, \"z\": 21, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_city_master.city_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}, \"Name\": \"gold_dim_city_master.city_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'City'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 1096,
+          "y": 12,
+          "z": 22,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p1fs2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1096, \"y\": 12, \"z\": 22, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_vehicle_type.vehicle_type_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"v\", \"Entity\": \"gold_dim_vehicle_type\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"vehicle_type_name\"}, \"Name\": \"gold_dim_vehicle_type.vehicle_type_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Vehicle type'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 100,
+          "z": 1,
+          "width": 760,
+          "height": 600,
+          "config": "{\"name\": \"p1mx\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 100, \"z\": 1, \"width\": 760, \"height\": 600}}], \"singleVisual\": {\"visualType\": \"pivotTable\", \"projections\": {\"Rows\": [{\"queryRef\": \"gold_dim_city_master.city_name\"}], \"Columns\": [{\"queryRef\": \"gold_dim_vehicle_type.vehicle_type_name\"}], \"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Net Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}, {\"Name\": \"v\", \"Entity\": \"gold_dim_vehicle_type\", \"Type\": 0}, {\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}, \"Name\": \"gold_dim_city_master.city_name\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"vehicle_type_name\"}, \"Name\": \"gold_dim_vehicle_type.vehicle_type_name\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Net Revenue\"}, \"Name\": \"gold_fact_revenue_daily.Net Revenue\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Net revenue by city and vehicle type'\"}}}}}]}}}"
+        },
+        {
+          "x": 800,
+          "y": 100,
+          "z": 2,
+          "width": 456,
+          "height": 296,
+          "config": "{\"name\": \"p1rate\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 800, \"y\": 100, \"z\": 2, \"width\": 456, \"height\": 296}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_city_master.city_name\"}], \"Y\": [{\"queryRef\": \"gold_mart_marketplace_health.Completion Rate\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}, {\"Name\": \"h\", \"Entity\": \"gold_mart_marketplace_health\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}, \"Name\": \"gold_dim_city_master.city_name\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"h\"}}, \"Property\": \"Completion Rate\"}, \"Name\": \"gold_mart_marketplace_health.Completion Rate\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Completion rate by city'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}, \"selector\": {\"metadata\": \"gold_mart_marketplace_health.Completion Rate\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"axisType\": {\"expr\": {\"Literal\": {\"Value\": \"'Categorical'\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 800,
+          "y": 404,
+          "z": 3,
+          "width": 456,
+          "height": 296,
+          "config": "{\"name\": \"p1trip\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 800, \"y\": 404, \"z\": 3, \"width\": 456, \"height\": 296}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_city_master.city_name\"}], \"Y\": [{\"queryRef\": \"gold_fact_revenue_daily.Net Revenue Per Charged Trip\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}, {\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}, \"Name\": \"gold_dim_city_master.city_name\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Net Revenue Per Charged Trip\"}, \"Name\": \"gold_fact_revenue_daily.Net Revenue Per Charged Trip\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Net revenue per charged trip by city'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#9AA5B1'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#9AA5B1'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_revenue_daily.Net Revenue Per Charged Trip\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"axisType\": {\"expr\": {\"Literal\": {\"Value\": \"'Categorical'\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        }
+      ]
+    },
+    {
+      "name": "page02",
+      "displayName": "Exceptions",
+      "width": 1280,
+      "height": 720,
+      "config": "{\"visibility\": 0}",
+      "displayOption": 1,
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 24,
+          "y": 8,
+          "z": 0,
+          "width": 396,
+          "height": 84,
+          "config": "{\"name\": \"p2t\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 8, \"z\": 0, \"width\": 396, \"height\": 84}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Exceptions\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\"}}]}, {\"textRuns\": [{\"value\": \"LakeRide, a fictional ride-hailing company. Synthetic data, pounds. Refunds, cancelled trips, and charges left out because their day had no FX rate.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}"
+        },
+        {
+          "x": 430,
+          "y": 4,
+          "z": 24,
+          "width": 316,
+          "height": 92,
+          "config": "{\"name\": \"p2fsd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 430, \"y\": 4, \"z\": 24, \"width\": 316, \"height\": 92}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_date.full_date\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Dates'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"date\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}], \"slider\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}"
+        },
+        {
+          "x": 760,
+          "y": 12,
+          "z": 20,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p2fs0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 760, \"y\": 12, \"z\": 20, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_city_master.region\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"region\"}, \"Name\": \"gold_dim_city_master.region\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Region'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 928,
+          "y": 12,
+          "z": 21,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p2fs1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 928, \"y\": 12, \"z\": 21, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_city_master.city_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}, \"Name\": \"gold_dim_city_master.city_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'City'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 1096,
+          "y": 12,
+          "z": 22,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p2fs2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1096, \"y\": 12, \"z\": 22, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_vehicle_type.vehicle_type_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"v\", \"Entity\": \"gold_dim_vehicle_type\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"vehicle_type_name\"}, \"Name\": \"gold_dim_vehicle_type.vehicle_type_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Vehicle type'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 100,
+          "z": 1,
+          "width": 240,
+          "height": 96,
+          "config": "{\"name\": \"p2c0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 100, \"z\": 1, \"width\": 240, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Refund Amount\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Refund Amount\"}, \"Name\": \"gold_fact_revenue_daily.Refund Amount\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Refunds'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 272,
+          "y": 100,
+          "z": 2,
+          "width": 240,
+          "height": 96,
+          "config": "{\"name\": \"p2c1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 272, \"y\": 100, \"z\": 2, \"width\": 240, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Refund Rate\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Refund Rate\"}, \"Name\": \"gold_fact_revenue_daily.Refund Rate\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Refund rate'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 520,
+          "y": 100,
+          "z": 3,
+          "width": 240,
+          "height": 96,
+          "config": "{\"name\": \"p2c2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 520, \"y\": 100, \"z\": 3, \"width\": 240, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_mart_marketplace_health.Cancellation Rate\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"h\", \"Entity\": \"gold_mart_marketplace_health\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"h\"}}, \"Property\": \"Cancellation Rate\"}, \"Name\": \"gold_mart_marketplace_health.Cancellation Rate\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Cancellation rate'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 768,
+          "y": 100,
+          "z": 4,
+          "width": 240,
+          "height": 96,
+          "config": "{\"name\": \"p2c3\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 768, \"y\": 100, \"z\": 4, \"width\": 240, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Unconverted Charges\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Unconverted Charges\"}, \"Name\": \"gold_fact_revenue_daily.Unconverted Charges\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Charges with no FX rate'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 1016,
+          "y": 100,
+          "z": 5,
+          "width": 240,
+          "height": 96,
+          "config": "{\"name\": \"p2c4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1016, \"y\": 100, \"z\": 5, \"width\": 240, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Days With Unconverted Charges\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Days With Unconverted Charges\"}, \"Name\": \"gold_fact_revenue_daily.Days With Unconverted Charges\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Days with such charges'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 212,
+          "z": 6,
+          "width": 620,
+          "height": 488,
+          "config": "{\"name\": \"p2day\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 212, \"z\": 6, \"width\": 620, \"height\": 488}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_date.full_date\"}], \"Y\": [{\"queryRef\": \"gold_fact_revenue_daily.Refund Rate\"}, {\"queryRef\": \"gold_mart_marketplace_health.Cancellation Rate\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}, {\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}, {\"Name\": \"h\", \"Entity\": \"gold_mart_marketplace_health\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Refund Rate\"}, \"Name\": \"gold_fact_revenue_daily.Refund Rate\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"h\"}}, \"Property\": \"Cancellation Rate\"}, \"Name\": \"gold_mart_marketplace_health.Cancellation Rate\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Refund and cancellation rate by day'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#D98E04'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#D98E04'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_revenue_daily.Refund Rate\"}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#C2410C'\"}}}}}}, \"selector\": {\"metadata\": \"gold_mart_marketplace_health.Cancellation Rate\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 660,
+          "y": 212,
+          "z": 7,
+          "width": 596,
+          "height": 488,
+          "config": "{\"name\": \"p2tbl\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 660, \"y\": 212, \"z\": 7, \"width\": 596, \"height\": 488}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_mart_marketplace_health.kpi_date\"}, {\"queryRef\": \"gold_dim_city_master.city_name\"}, {\"queryRef\": \"gold_mart_marketplace_health.requested_trips\"}, {\"queryRef\": \"gold_mart_marketplace_health.cancelled_trips\"}, {\"queryRef\": \"gold_mart_marketplace_health.Cancellation Rate\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"h\", \"Entity\": \"gold_mart_marketplace_health\", \"Type\": 0}, {\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"h\"}}, \"Property\": \"kpi_date\"}, \"Name\": \"gold_mart_marketplace_health.kpi_date\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}, \"Name\": \"gold_dim_city_master.city_name\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"h\"}}, \"Property\": \"requested_trips\"}, \"Name\": \"gold_mart_marketplace_health.requested_trips\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"h\"}}, \"Property\": \"cancelled_trips\"}, \"Name\": \"gold_mart_marketplace_health.cancelled_trips\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"h\"}}, \"Property\": \"Cancellation Rate\"}, \"Name\": \"gold_mart_marketplace_health.Cancellation Rate\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"h\"}}, \"Property\": \"cancelled_trips\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Every city-day, most cancelled first'\"}}}}}]}, \"columnProperties\": {\"gold_mart_marketplace_health.kpi_date\": {\"displayName\": \"Day\"}, \"gold_dim_city_master.city_name\": {\"displayName\": \"City\"}, \"gold_mart_marketplace_health.requested_trips\": {\"displayName\": \"Requested\"}, \"gold_mart_marketplace_health.cancelled_trips\": {\"displayName\": \"Cancelled\"}, \"gold_mart_marketplace_health.Cancellation Rate\": {\"displayName\": \"Rate\"}}}}"
+        }
+      ]
+    },
+    {
+      "name": "page03",
+      "displayName": "Revenue Bridge",
+      "width": 1280,
+      "height": 720,
+      "config": "{\"visibility\": 0}",
+      "displayOption": 1,
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 24,
+          "y": 8,
+          "z": 0,
+          "width": 396,
+          "height": 84,
+          "config": "{\"name\": \"p3t\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 8, \"z\": 0, \"width\": 396, \"height\": 84}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Revenue Bridge\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\"}}]}, {\"textRuns\": [{\"value\": \"Gross revenue is the platform's commission plus the driver share; refunds come off to give net revenue. The residual is what the steps do not explain.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}"
+        },
+        {
+          "x": 430,
+          "y": 4,
+          "z": 24,
+          "width": 316,
+          "height": 92,
+          "config": "{\"name\": \"p3fsd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 430, \"y\": 4, \"z\": 24, \"width\": 316, \"height\": 92}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_date.full_date\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Dates'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"date\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}], \"slider\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}"
+        },
+        {
+          "x": 760,
+          "y": 12,
+          "z": 20,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p3fs0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 760, \"y\": 12, \"z\": 20, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_city_master.region\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"region\"}, \"Name\": \"gold_dim_city_master.region\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Region'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 928,
+          "y": 12,
+          "z": 21,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p3fs1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 928, \"y\": 12, \"z\": 21, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_city_master.city_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"c\", \"Entity\": \"gold_dim_city_master\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"c\"}}, \"Property\": \"city_name\"}, \"Name\": \"gold_dim_city_master.city_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'City'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 1096,
+          "y": 12,
+          "z": 22,
+          "width": 160,
+          "height": 76,
+          "config": "{\"name\": \"p3fs2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1096, \"y\": 12, \"z\": 22, \"width\": 160, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_vehicle_type.vehicle_type_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"v\", \"Entity\": \"gold_dim_vehicle_type\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"vehicle_type_name\"}, \"Name\": \"gold_dim_vehicle_type.vehicle_type_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Vehicle type'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 100,
+          "z": 1,
+          "width": 300,
+          "height": 96,
+          "config": "{\"name\": \"p3c0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 100, \"z\": 1, \"width\": 300, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Gross Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Gross Revenue\"}, \"Name\": \"gold_fact_revenue_daily.Gross Revenue\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Gross revenue'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 340,
+          "y": 100,
+          "z": 2,
+          "width": 300,
+          "height": 96,
+          "config": "{\"name\": \"p3c1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 340, \"y\": 100, \"z\": 2, \"width\": 300, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Net Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Net Revenue\"}, \"Name\": \"gold_fact_revenue_daily.Net Revenue\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Net revenue (stored)'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 656,
+          "y": 100,
+          "z": 3,
+          "width": 300,
+          "height": 96,
+          "config": "{\"name\": \"p3c2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 656, \"y\": 100, \"z\": 3, \"width\": 300, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_revenue_daily.Driver Share Of Gross\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"r\", \"Entity\": \"gold_fact_revenue_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"r\"}}, \"Property\": \"Driver Share Of Gross\"}, \"Name\": \"gold_fact_revenue_daily.Driver Share Of Gross\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Driver share of gross'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 972,
+          "y": 100,
+          "z": 4,
+          "width": 284,
+          "height": 96,
+          "config": "{\"name\": \"p3c3\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 972, \"y\": 100, \"z\": 4, \"width\": 284, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"revenue_bridge.Bridge Residual\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"b\", \"Entity\": \"revenue_bridge\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"Bridge Residual\"}, \"Name\": \"revenue_bridge.Bridge Residual\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Left unexplained'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 212,
+          "z": 5,
+          "width": 560,
+          "height": 488,
+          "config": "{\"name\": \"p3wf\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 212, \"z\": 5, \"width\": 560, \"height\": 488}}], \"singleVisual\": {\"visualType\": \"waterfallChart\", \"projections\": {\"Category\": [{\"queryRef\": \"revenue_bridge.step\"}], \"Y\": [{\"queryRef\": \"revenue_bridge.Waterfall Amount\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"b\", \"Entity\": \"revenue_bridge\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"step\"}, \"Name\": \"revenue_bridge.step\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"Waterfall Amount\"}, \"Name\": \"revenue_bridge.Waterfall Amount\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"step_order\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Gross to net, step by step (the last bar is net revenue)'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 600,
+          "y": 212,
+          "z": 6,
+          "width": 656,
+          "height": 488,
+          "config": "{\"name\": \"p3tbl\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 600, \"y\": 212, \"z\": 6, \"width\": 656, \"height\": 488}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"projections\": {\"Values\": [{\"queryRef\": \"revenue_bridge.step\"}, {\"queryRef\": \"revenue_bridge.Bridge Amount\"}, {\"queryRef\": \"revenue_bridge.reason\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"b\", \"Entity\": \"revenue_bridge\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"step\"}, \"Name\": \"revenue_bridge.step\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"Bridge Amount\"}, \"Name\": \"revenue_bridge.Bridge Amount\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"reason\"}, \"Name\": \"revenue_bridge.reason\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"step_order\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'What each step is'\"}}}}}]}, \"objects\": {\"total\": [{\"properties\": {\"totals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"values\": [{\"properties\": {\"wordWrap\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}, \"columnProperties\": {\"revenue_bridge.step\": {\"displayName\": \"Step\"}, \"revenue_bridge.Bridge Amount\": {\"displayName\": \"Pounds\"}, \"revenue_bridge.reason\": {\"displayName\": \"What it is\"}}}}"
+        }
+      ]
+    }
+  ]
+}

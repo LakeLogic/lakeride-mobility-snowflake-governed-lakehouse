@@ -30,6 +30,9 @@ model:
     type: string
     description: The currency in which the payout was made. Needed to interpret the
       amount and for financial reporting.
+  - name: country_code
+    type: string
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: status
     type: string
     description: Current state of the payout, such as pending, paid, or failed. Indicates

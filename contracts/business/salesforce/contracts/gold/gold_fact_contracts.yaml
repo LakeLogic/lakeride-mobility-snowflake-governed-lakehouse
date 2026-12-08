@@ -87,7 +87,7 @@ transformations:
       r.EndDate,
       r.ContractTerm,
       r.CreatedDate,
-      r.RideFlow_Monthly_Commit__c AS monthly_commit_amount,
+      r.LakeRide_Monthly_Commit__c AS monthly_commit_amount,
       COALESCE(d1.accounts_sk, '-1') AS account_sk
     FROM source r
     LEFT JOIN gold_dim_accounts d1

@@ -41,7 +41,7 @@ model:
     type: date
     required: false
     description: Date the contract ends.
-  - name: RideFlow_Monthly_Commit__c
+  - name: LakeRide_Monthly_Commit__c
     type: Float64
     required: false
     description: Monthly spend the business account has committed to (custom field).

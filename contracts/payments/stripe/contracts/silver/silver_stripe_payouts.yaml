@@ -36,6 +36,10 @@ model:
     required: false
     description: The currency in which the payout was made. Needed to interpret the
       amount and for financial reporting.
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: status
     type: string
     required: true
@@ -101,12 +105,14 @@ quality:
     sql: status IS NOT NULL
     category: completeness
     description: status is always present (never null).
+  - name: paid_payout_has_arrival_date
+    sql: status IS NULL OR status <> 'paid' OR arrival_date IS NOT NULL
+    category: completeness
+    description: A paid payout always has an arrival date, so daily revenue can place it on a day.
   - name: status_accepted_values
-    sql: status IS NULL OR status IN ('active', 'deleted', 'inactive', 'pending',
-      'suspended')
+    sql: status IS NULL OR status IN ('paid', 'pending', 'in_transit', 'canceled', 'failed')
     category: validity
-    description: 'status is one of: active, deleted, inactive, pending, suspended
-      when present.'
+    description: 'status is one of Stripe''s states: paid, pending, in_transit, canceled, failed.'
 
 transformations:
 - deduplicate:
@@ -126,3 +132,7 @@ source:
 
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+materialization:
+  partition_by:
+  - country_code

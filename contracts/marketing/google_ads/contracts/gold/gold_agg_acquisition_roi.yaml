@@ -103,20 +103,20 @@ quality:
 
 downstream:
   - type: semantic_model
-    name: "sm_rideflow_gold"
+    name: "sm_lakeride_gold"
     platform: powerbi
     managed: false
     consumers:
       - type: report
-        name: "rpt_rideflow_executive"
+        name: "rpt_lakeride_executive"
         platform: powerbi
         managed: false
   - type: semantic_model
-    name: "sm_rideflow_marketing"
+    name: "sm_lakeride_marketing"
     platform: powerbi
     managed: false
     consumers:
       - type: report
-        name: "rpt_rideflow_campaign_roi"
+        name: "rpt_lakeride_campaign_roi"
         platform: powerbi
         managed: false

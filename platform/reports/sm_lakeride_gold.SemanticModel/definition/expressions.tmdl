@@ -1,0 +1,8 @@
+expression SnowflakeServer = "LAKELOGIC_SNOWFLAKE_SERVER" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text
+
+expression SnowflakeWarehouse = "LAKELOGIC_LAKEHOUSE_WH" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text
+
+expression DatabasePrefix = "LAKERIDE_DEV" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text

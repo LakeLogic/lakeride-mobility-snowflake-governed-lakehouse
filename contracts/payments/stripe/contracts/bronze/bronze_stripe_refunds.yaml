@@ -35,6 +35,9 @@ model:
     type: string
     description: The currency in which the refund was issued, needed to interpret
       the amount correctly.
+  - name: country_code
+    type: string
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: status
     type: string
     description: The current state of the refund (for example pending, succeeded or

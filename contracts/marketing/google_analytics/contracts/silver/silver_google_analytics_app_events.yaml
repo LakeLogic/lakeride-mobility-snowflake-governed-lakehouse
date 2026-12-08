@@ -95,11 +95,9 @@ materialization:
 quality:
   row_rules:
   - name: device_category_accepted_values
-    sql: device_category IS NULL OR device_category IN ('Automotive', 'Books', 'Clothing',
-      'Electronics', 'Finance', 'Food', 'Health', 'Home', 'Sports', 'Travel')
+    sql: device_category IS NULL OR device_category IN ('desktop', 'mobile', 'tablet')
     category: validity
-    description: 'device_category is one of: Automotive, Books, Clothing, Electronics,
-      Finance, Food, Health, Home, Sports, Travel when present.'
+    description: 'device_category is one of: desktop, mobile, tablet when present.'
   - name: device_os_accepted_values
     sql: device_os IS NULL OR device_os IN ('Android', 'Linux', 'Windows', 'iOS',
       'macOS')

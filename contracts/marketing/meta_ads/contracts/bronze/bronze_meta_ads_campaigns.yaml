@@ -48,11 +48,7 @@ model:
     type: Float64
     description: The amount of money spent on the campaign, in the account currency.
       Core input for cost and return calculations.
-  - name: actions_json
-    type: string
-    description: A structured record of the various actions people took after seeing
-      the ads (such as likes, shares, or link clicks), kept in raw form for detailed
-      analysis.
+  # Order matches the export's columns: a CSV is read by position, not by header.
   - name: conversions
     type: string
     description: The number of valuable actions (such as purchases or sign-ups) attributed
@@ -61,6 +57,11 @@ model:
     type: string
     description: The currency in which spend and other monetary values are reported,
       so amounts can be compared and converted correctly.
+  - name: actions_json
+    type: string
+    description: A structured record of the various actions people took after seeing
+      the ads (such as likes, shares, or link clicks), kept in raw form for detailed
+      analysis.
 
 source:
   type: landing

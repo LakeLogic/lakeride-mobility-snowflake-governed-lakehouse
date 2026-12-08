@@ -1,0 +1,57 @@
+version: 1.0.0
+
+info:
+  title: Bronze — Internal Zones
+  target_layer: bronze
+  description: The neighbourhood zones each town is divided into, the lowest level of the
+    geography (zone within town, town within county, county within region, region within
+    country). Each zone carries its centre and a demand weight, so busier neighbourhoods
+    see more trips. Trips name the zone they started and ended in.
+  table_name: '{bronze_layer}_internal_zones'
+  domain: reference
+  system: internal
+
+model:
+  fields:
+  - name: zone_code
+    type: string
+    description: The short code that identifies this neighbourhood zone.
+  - name: zone_name
+    type: string
+    description: The neighbourhood's display name.
+  - name: city_code
+    type: string
+    description: The town or city the zone belongs to, from the city master.
+  - name: country_code
+    type: string
+    description: The ISO country (GB, IE, FR or NL) the zone is in; the table is partitioned by it.
+  - name: centre_lat
+    type: Float64
+    description: Latitude of the zone centre.
+  - name: centre_lng
+    type: Float64
+    description: Longitude of the zone centre.
+  - name: demand_weight
+    type: Float64
+    description: The zone's share of its town's trips (the weights of a town's zones sum to 1).
+
+source:
+  type: landing
+  path: '{landing_root}/zones'
+  format: csv
+
+primary_key:
+- zone_code
+
+quality:
+  row_rules:
+  - name: country_code_partition_not_null
+    sql: country_code IS NOT NULL
+    category: completeness
+    description: country_code is always present (never null).
+
+materialization:
+  partition_by:
+  - country_code
+
+dataset: bronze_internal_zones

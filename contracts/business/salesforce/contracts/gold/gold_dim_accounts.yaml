@@ -47,10 +47,10 @@ model:
     type: string
     required: false
     description: Salesforce user who owns the record.
-  - name: RideFlow_Account_Code__c
+  - name: LakeRide_Account_Code__c
     type: string
     required: false
-    description: RideFlow's own code for the business account (custom field).
+    description: LakeRide's own code for the business account (custom field).
   - name: effective_from
     type: timestamp
     required: false
@@ -94,7 +94,7 @@ materialization:
     - NumberOfEmployees
     - AnnualRevenue
     - OwnerId
-    - RideFlow_Account_Code__c
+    - LakeRide_Account_Code__c
     unknown_member:
       enabled: true
       surrogate_key_value: '-1'

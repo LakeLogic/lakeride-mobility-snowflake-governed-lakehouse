@@ -2,17 +2,17 @@
 
 [Back to the quickstart](../README.md)
 
-Detailed examples and repository layout for the RideFlow reference lakehouse on Snowflake.
+Detailed examples and repository layout for the LakeRide reference lakehouse on Snowflake.
 
-> Current inventory: 158 contracts across seven domains, including Business/Salesforce. There are 14 source-system trees plus the Shared registry. The contracts are identical to the [Databricks reference project](https://github.com/LakeLogic/lakelogic-rideflow-databricks-governed-lakehouse); only `_system.yaml` platform settings and `platform/snowflake/` differ.
+> Current inventory: 158 contracts across seven domains, including Business/Salesforce. There are 14 source-system trees plus the Shared registry. The contracts are identical to the [Databricks reference project](https://github.com/LakeLogic/lakeride-mobility-databricks-governed-lakehouse); only `_system.yaml` platform settings and `platform/snowflake/` differ.
 
 ## Domain boundaries
 
 ```text
-RideFlow · one Snowflake account · 7 domains · 14 source systems plus Shared
+LakeRide · one Snowflake account · 7 domains · 14 source systems plus Shared
 Source-processing domains use the medallion pattern — Bronze (raw, all-string, schema-flexible) → Silver (typed, cleaned, transformed, validated) → Gold (products)
 │
-├── Marketplace   (rideflow)                          ← shown expanded as the example
+├── Marketplace   (lakeride)                          ← shown expanded as the example
 │   ├── Bronze   raw · all-string · schema-flexible (evolves, keeps everything)
 │   │     driver_profiles · rider_profiles · driver_telemetry · rider_app_events
 │   │     trip_requests · trip_completed · trip_cancellations
@@ -33,8 +33,8 @@ Source-processing domains use the medallion pattern — Bronze (raw, all-string,
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/rideflow_architecture_dark.png">
-  <img alt="RideFlow architecture: one set of contracts drives domain databases, shared Gold, quarantine and run metadata on Snowflake" src="images/rideflow_architecture_light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_architecture_dark.png">
+  <img alt="LakeRide architecture: one set of contracts drives domain databases, shared Gold, quarantine and run metadata on Snowflake" src="images/lakeride_architecture_light.png">
 </picture>
 
 Source-processing domains own their Bronze, Silver and Gold definitions. Shared settings
@@ -49,7 +49,7 @@ flags and an unknown member).
 
 ## Data flow
 
-Source files land on each domain's internal stage, `RIDEFLOW_DEV_<DOMAIN>.FILES.LANDING`,
+Source files land on each domain's internal stage, `LAKERIDE_DEV_<DOMAIN>.FILES.LANDING`,
 one folder per system. Bronze loads them with `COPY INTO` through a landing table
 (`FILES.LL_LANDING_<ENTITY>`). Snowflake's load history skips files it has already
 loaded, so a rerun with no new files loads nothing. To reload every file, set
@@ -78,14 +78,14 @@ seeding is separate: run `pl_test_synthetic_seed` first when there are no landin
 ## Deployed resources
 
 `platform/snowflake/deploy/deploy_project.py` creates these from the Git repository
-object. Notebooks run on the `RIDEFLOW_POOL` compute pool; SQL runs on `RIDEFLOW_WH`.
+object. Notebooks run on the `LAKELOGIC_LAKEHOUSE_POOL` compute pool; SQL runs on `LAKELOGIC_LAKEHOUSE_WH`.
 
 ```text
-Platform database: RIDEFLOW_DEV
+Platform database: LAKERIDE_DEV
 └── "pipeline"            Git repository object, notebooks, tasks, the wheels and
                           lakelogic_logs stages, and the erasure_requests table
 
-One database per domain: RIDEFLOW_DEV_<DOMAIN>
+One database per domain: LAKERIDE_DEV_<DOMAIN>
 ├── FILES.LANDING         Internal stage of inbound source files, one folder per system
 ├── BRONZE                Bronze tables
 ├── SILVER                Silver tables
@@ -97,12 +97,12 @@ Domains: marketplace, marketing, payments, operations, business,
          reference (shared lookups and conformed dimensions),
          shared (cross-domain marts; gold only)
 
-Account objects: RIDEFLOW_WH warehouse, RIDEFLOW_POOL compute pool
+Account objects: LAKELOGIC_LAKEHOUSE_WH warehouse, LAKELOGIC_LAKEHOUSE_POOL compute pool
 ```
 
 ![One database per domain in Snowsight](images/snowflake_domain_databases.png)
 
-*RideFlow reference project · synthetic data. In Snowsight after a run: a database per
+*LakeRide reference project · synthetic data. In Snowsight after a run: a database per
 domain, each with its own layer, quarantine, run-log and landing schemas.*
 
 ## Configuration
@@ -128,7 +128,7 @@ install from the wheels in the `"pipeline"."wheels"` stage instead.
 
 ![Quarantined rows in Snowsight](images/snowflake_quarantine_rows.png)
 
-*RideFlow reference project · synthetic data, seeded with deliberately invalid rows.*
+*LakeRide reference project · synthetic data, seeded with deliberately invalid rows.*
 
 **Reporting to LakeLogic Platform is not yet available on Snowflake.** Nothing leaves
 the account.
@@ -182,7 +182,7 @@ platform/snowflake/
   deploy/project.json         Database, warehouse, compute pool and engine version per environment
   deploy/deployment_targets.json  The deployment target as Lakehouse Studio stored it
   deploy/.env.example         Connection settings to copy into .env
-  notebooks/                  Snowflake Notebooks
+  notebooks/                  one notebook project
     nb_00_setup               Domain databases, schemas and landing stages
     nb_pipeline_driver        Registry-driven Bronze, Silver, and Gold runner
     nb_test_data_driver       Synthetic landing-data generator

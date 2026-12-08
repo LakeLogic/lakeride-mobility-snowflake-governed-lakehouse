@@ -1,0 +1,75 @@
+version: 1.0.0
+
+info:
+  title: Silver — Internal Zones
+  target_layer: silver
+  description: The neighbourhood zones each town is divided into, the lowest level of the
+    geography (zone within town, town within county, county within region, region within
+    country), with each zone's centre and its share of the town's trips.
+  table_name: '{silver_layer}_internal_zones'
+  system: internal
+  domain: reference
+
+model:
+  fields:
+  - name: zone_code
+    type: string
+    required: true
+    description: The short code that identifies this neighbourhood zone.
+  - name: zone_name
+    type: string
+    required: true
+    description: The neighbourhood's display name.
+  - name: city_code
+    type: string
+    required: true
+    description: The town or city the zone belongs to, from the city master.
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the zone is in; the table is partitioned by it.
+  - name: centre_lat
+    type: float
+    required: false
+    description: Latitude of the zone centre.
+  - name: centre_lng
+    type: float
+    required: false
+    description: Longitude of the zone centre.
+  - name: demand_weight
+    type: float
+    required: false
+    description: The zone's share of its town's trips (the weights of a town's zones sum to 1).
+
+primary_key:
+- zone_code
+
+quality:
+  row_rules:
+  - name: demand_weight_range
+    sql: demand_weight IS NULL OR (demand_weight >= 0 AND demand_weight <= 1)
+    category: validity
+    description: demand_weight is a share between 0 and 1 when present.
+
+transformations:
+- deduplicate:
+    by:
+    - zone_code
+    sort_by:
+    - _lakelogic_processed_at
+    order: desc
+
+materialization:
+  partition_by:
+  - country_code
+
+dataset: silver_internal_zones
+
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_internal_zones
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'

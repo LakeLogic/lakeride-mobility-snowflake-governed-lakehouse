@@ -51,7 +51,7 @@ model:
     description: Amount charged for this message, used for cost tracking and billing
       reconciliation.
   - name: price_unit
-    type: Float64
+    type: string
     description: Currency or unit basis for the message price, so costs are interpreted
       correctly.
   - name: sent_at

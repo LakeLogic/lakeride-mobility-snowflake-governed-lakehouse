@@ -40,6 +40,10 @@ model:
     required: false
     description: The currency in which the refund was issued, needed to interpret
       the amount correctly.
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: status
     type: string
     required: true
@@ -101,11 +105,9 @@ quality:
     category: completeness
     description: status is always present (never null).
   - name: status_accepted_values
-    sql: status IS NULL OR status IN ('active', 'deleted', 'inactive', 'pending',
-      'suspended')
+    sql: status IS NULL OR status IN ('succeeded', 'pending', 'failed', 'canceled')
     category: validity
-    description: 'status is one of: active, deleted, inactive, pending, suspended
-      when present.'
+    description: 'status is one of Stripe''s states: succeeded, pending, failed, canceled.'
 
 transformations:
 - deduplicate:
@@ -125,3 +127,7 @@ source:
 
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+materialization:
+  partition_by:
+  - country_code

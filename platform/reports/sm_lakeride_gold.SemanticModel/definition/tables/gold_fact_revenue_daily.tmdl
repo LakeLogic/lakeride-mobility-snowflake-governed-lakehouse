@@ -1,0 +1,147 @@
+/// Daily platform revenue per city and vehicle type, converted to GBP. Synthetic data.
+/// From contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml.
+table gold_fact_revenue_daily
+	lineageTag: 3093b5de-a647-524f-9d46-e55d1c425001
+
+	/// The contract metric 'Gross revenue'.
+	measure 'Gross Revenue' = SUM(gold_fact_revenue_daily[gross_revenue_amount])
+		formatString: £#,0
+
+	/// The contract metric 'Refund amount'.
+	measure 'Refund Amount' = SUM(gold_fact_revenue_daily[refund_amount])
+		formatString: £#,0
+
+	/// The contract metric 'Net revenue'.
+	measure 'Net Revenue' = SUM(gold_fact_revenue_daily[net_revenue_amount])
+		formatString: £#,0
+
+	/// The contract metric 'Platform commission'.
+	measure 'Platform Commission' = SUM(gold_fact_revenue_daily[platform_commission_amount])
+		formatString: £#,0
+
+	/// The contract metric 'Driver share of gross': gross revenue less platform commission.
+	measure 'Driver Share Of Gross' = SUM(gold_fact_revenue_daily[gross_revenue_amount]) - SUM(gold_fact_revenue_daily[platform_commission_amount])
+		formatString: £#,0
+
+	/// The contract metric 'Take rate'.
+	measure 'Take Rate' = DIVIDE(SUM(gold_fact_revenue_daily[platform_commission_amount]), SUM(gold_fact_revenue_daily[gross_revenue_amount]))
+		formatString: 0.0%
+
+	/// The contract metric 'Refund rate': refunds over gross revenue.
+	measure 'Refund Rate' = DIVIDE(SUM(gold_fact_revenue_daily[refund_amount]), SUM(gold_fact_revenue_daily[gross_revenue_amount]))
+		formatString: 0.0%
+
+	/// The contract metric 'Charged trips'.
+	measure 'Charged Trips' = SUM(gold_fact_revenue_daily[trip_count])
+		formatString: #,0
+
+	/// The contract metric 'Net revenue per charged trip'.
+	measure 'Net Revenue Per Charged Trip' = DIVIDE(SUM(gold_fact_revenue_daily[net_revenue_amount]), SUM(gold_fact_revenue_daily[trip_count]))
+		formatString: £#,0.00
+
+	/// The contract metric 'Unconverted charges': charges left out of revenue because their day had no FX rate.
+	measure 'Unconverted Charges' = SUM(gold_fact_revenue_daily[unconverted_count])
+		formatString: #,0
+
+	/// The contract metric 'Average daily gross revenue'.
+	measure 'Average Daily Gross Revenue' = DIVIDE(SUM(gold_fact_revenue_daily[gross_revenue_amount]), DISTINCTCOUNT(gold_fact_revenue_daily[kpi_date]))
+		formatString: £#,0
+
+	/// The contract metric 'Gross revenue per charged trip'.
+	measure 'Gross Revenue Per Charged Trip' = DIVIDE(SUM(gold_fact_revenue_daily[gross_revenue_amount]), SUM(gold_fact_revenue_daily[trip_count]))
+		formatString: £#,0.00
+
+	/// The contract metric 'Days with unconverted charges'.
+	measure 'Days With Unconverted Charges' = CALCULATE(DISTINCTCOUNT(gold_fact_revenue_daily[kpi_date]), gold_fact_revenue_daily[unconverted_count] > 0)
+		formatString: #,0
+
+	/// The contract metric 'Average daily net revenue'.
+	measure 'Average Daily Net Revenue' = DIVIDE(SUM(gold_fact_revenue_daily[net_revenue_amount]), DISTINCTCOUNT(gold_fact_revenue_daily[kpi_date]))
+		formatString: £#,0
+
+	/// Day.
+	column kpi_date
+		dataType: dateTime
+		sourceColumn: kpi_date
+		summarizeBy: none
+		formatString: dd mmm yyyy
+
+	/// City code.
+	column city_code
+		dataType: string
+		sourceColumn: city_code
+		summarizeBy: none
+
+	/// Vehicle type code.
+	column vehicle_type
+		dataType: string
+		sourceColumn: vehicle_type
+		summarizeBy: none
+
+	/// Key of the city's current row.
+	column city_sk
+		dataType: string
+		sourceColumn: city_sk
+		summarizeBy: none
+		isHidden
+
+	/// Key of the vehicle type.
+	column vehicle_type_sk
+		dataType: string
+		sourceColumn: vehicle_type_sk
+		summarizeBy: none
+		isHidden
+
+	/// Gross revenue, GBP.
+	column gross_revenue_amount
+		dataType: double
+		sourceColumn: gross_revenue_amount
+		summarizeBy: sum
+		isHidden
+
+	/// Platform commission, GBP.
+	column platform_commission_amount
+		dataType: double
+		sourceColumn: platform_commission_amount
+		summarizeBy: sum
+		isHidden
+
+	/// Refunds, GBP.
+	column refund_amount
+		dataType: double
+		sourceColumn: refund_amount
+		summarizeBy: sum
+		isHidden
+
+	/// Net revenue, GBP.
+	column net_revenue_amount
+		dataType: double
+		sourceColumn: net_revenue_amount
+		summarizeBy: sum
+		isHidden
+
+	/// Charged trips.
+	column trip_count
+		dataType: int64
+		sourceColumn: trip_count
+		summarizeBy: sum
+		isHidden
+
+	/// Charges with no FX rate for their day.
+	column unconverted_count
+		dataType: int64
+		sourceColumn: unconverted_count
+		summarizeBy: sum
+		isHidden
+
+	partition gold_fact_revenue_daily = m
+		mode: import
+		source =
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse),
+					Db = Source{[Name = DatabasePrefix & "_SHARED", Kind = "Database"]}[Data],
+					Raw = Db{[Name = "GOLD", Kind = "Schema"]}[Data]{[Name = "GOLD_FACT_REVENUE_DAILY", Kind = "Table"]}[Data],
+					Table = Table.TransformColumnNames(Raw, Text.Lower),
+					Result = Table.SelectColumns(Table, {"kpi_date", "city_code", "vehicle_type", "city_sk", "vehicle_type_sk", "gross_revenue_amount", "platform_commission_amount", "refund_amount", "net_revenue_amount", "trip_count", "unconverted_count"})
+				in
+					Result

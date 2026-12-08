@@ -33,7 +33,7 @@ model:
   - name: EndDate
     type: string
     description: Date the contract ends.
-  - name: RideFlow_Monthly_Commit__c
+  - name: LakeRide_Monthly_Commit__c
     type: Float64
     description: Monthly spend the business account has committed to (custom field).
   - name: CreatedDate

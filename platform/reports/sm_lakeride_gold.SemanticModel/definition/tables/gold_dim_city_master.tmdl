@@ -1,0 +1,43 @@
+/// Cities, current version only (the dimension keeps history).
+/// From contracts/reference/internal/contracts/gold/gold_dim_city_master.yaml.
+table gold_dim_city_master
+	lineageTag: c6d8e841-bf40-5f7b-a887-3909da8376d3
+
+	/// Key of the city's current row.
+	column city_master_sk
+		dataType: string
+		sourceColumn: city_master_sk
+		summarizeBy: none
+		isKey
+		isHidden
+
+	/// City code.
+	column city_code
+		dataType: string
+		sourceColumn: city_code
+		summarizeBy: none
+
+	/// City.
+	column city_name
+		dataType: string
+		sourceColumn: city_name
+		summarizeBy: none
+
+	/// Region.
+	column region
+		dataType: string
+		sourceColumn: region
+		summarizeBy: none
+
+	partition gold_dim_city_master = m
+		mode: import
+		source =
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse),
+					Db = Source{[Name = DatabasePrefix & "_REFERENCE", Kind = "Database"]}[Data],
+					Raw = Db{[Name = "GOLD", Kind = "Schema"]}[Data]{[Name = "GOLD_DIM_CITY_MASTER", Kind = "Table"]}[Data],
+					Table = Table.TransformColumnNames(Raw, Text.Lower),
+					Rows = Table.SelectRows(Table, each [is_current] = true),
+					Result = Table.SelectColumns(Rows, {"city_master_sk", "city_code", "city_name", "region"})
+				in
+					Result

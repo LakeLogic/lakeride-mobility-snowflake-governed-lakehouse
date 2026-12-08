@@ -1,0 +1,36 @@
+/// Vehicle types.
+/// From contracts/reference/internal/contracts/gold/gold_dim_vehicle_type.yaml.
+table gold_dim_vehicle_type
+	lineageTag: b760b569-8e74-5500-bf07-965b2fa2bad8
+
+	/// Key of the vehicle type.
+	column vehicle_type_sk
+		dataType: string
+		sourceColumn: vehicle_type_sk
+		summarizeBy: none
+		isKey
+		isHidden
+
+	/// Vehicle type.
+	column vehicle_type_name
+		dataType: string
+		sourceColumn: vehicle_type_name
+		summarizeBy: none
+
+	/// Product tier.
+	column product_tier
+		dataType: string
+		sourceColumn: product_tier
+		summarizeBy: none
+
+	partition gold_dim_vehicle_type = m
+		mode: import
+		source =
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse),
+					Db = Source{[Name = DatabasePrefix & "_REFERENCE", Kind = "Database"]}[Data],
+					Raw = Db{[Name = "GOLD", Kind = "Schema"]}[Data]{[Name = "GOLD_DIM_VEHICLE_TYPE", Kind = "Table"]}[Data],
+					Table = Table.TransformColumnNames(Raw, Text.Lower),
+					Result = Table.SelectColumns(Table, {"vehicle_type_sk", "vehicle_type_name", "product_tier"})
+				in
+					Result

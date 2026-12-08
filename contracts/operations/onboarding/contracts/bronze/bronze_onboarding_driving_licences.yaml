@@ -40,7 +40,7 @@ model:
     type: string
     extraction_task: metadata
     extraction_examples:
-    - (?m)^(?!Licence|Date|Issuing|Driver|Expires|Name|Class|PHOTO|SPECIMEN|RIDEFLOW)([A-Z][a-z]+
+    - (?m)^(?!Licence|Date|Issuing|Driver|Expires|Name|Class|PHOTO|SPECIMEN|LAKERIDE)([A-Z][a-z]+
       ?[A-Z][a-z]+)$
     description: Person name as two capitalised words, possibly joined, matched anywhere
       in the text.

@@ -96,7 +96,7 @@ model:
     description: Date and time the ticket was marked as resolved, used to measure
       how long cases take to close.
   - name: satisfaction_rating
-    type: Float64
+    type: string
     description: Customer satisfaction score given after the ticket was resolved,
       reflecting how happy the customer was with the support received.
 

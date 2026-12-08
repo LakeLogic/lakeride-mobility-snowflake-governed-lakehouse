@@ -18,7 +18,7 @@ model:
   - name: driver_id
     type: string
     required: true
-    description: RideFlow driver the record belongs to.
+    description: LakeRide driver the record belongs to.
   - name: licence_no
     type: string
     required: true

@@ -1,0 +1,105 @@
+version: 1.0.0
+
+info:
+  data_product: campaign_reach
+  data_product_output: dim_customer
+  title: "Gold — Dim Customer"
+  table_name: '{gold_layer}_dim_customer'
+  description: >
+    One row per person who is a LakeRide customer: a rider, a driver, or both. Riders and
+    drivers are matched on their email address (trimmed, lower case), so a driver who also
+    rides is one customer with both flags set. The email itself is not kept; customer_sk is
+    its SHA-256 hash, which is also how campaign contacts find their customer. The row with
+    customer_sk '-1' stands for every contact who is not yet a customer (a prospect).
+  target_layer: gold
+  domain: shared
+  system: shared
+
+primary_key: [customer_sk]
+
+model:
+  fields:
+    - name: customer_sk
+      type: string
+      required: true
+      description: "SHA-256 of the customer's email (trimmed, lower case), or '-1' for not yet a customer."
+    - name: rider_id
+      type: string
+      description: LakeRide rider ID, when the customer rides.
+    - name: driver_id
+      type: string
+      description: LakeRide driver ID, when the customer drives.
+    - name: is_rider
+      type: boolean
+      required: true
+      description: The customer has a rider profile.
+    - name: is_driver
+      type: boolean
+      required: true
+      description: The customer has a driver profile.
+    - name: customer_role
+      type: string
+      required: true
+      description: "rider | driver | rider and driver | prospect"
+    - name: system
+      type: string
+      required: true
+      description: Source system this row came from
+
+source:
+  type: table
+  path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_rider_profiles"
+  # Rebuilt in full: one person can appear in either profile table.
+  load_mode: full
+
+transformations:
+  - phase: pre
+    sql: |
+      WITH r AS (
+        SELECT lower(trim(email)) AS e, MAX(rider_id) AS rider_id
+        FROM mp_riders WHERE email IS NOT NULL AND trim(email) <> '' GROUP BY lower(trim(email))
+      ),
+      d AS (
+        SELECT lower(trim(email)) AS e, MAX(driver_id) AS driver_id
+        FROM mp_drivers WHERE email IS NOT NULL AND trim(email) <> '' GROUP BY lower(trim(email))
+      ),
+      u AS (
+        SELECT COALESCE(r.e, d.e) AS e, r.rider_id, d.driver_id
+        FROM r FULL OUTER JOIN d ON r.e = d.e
+      )
+      SELECT sha2(e, 256)                 AS customer_sk,
+             rider_id,
+             driver_id,
+             rider_id IS NOT NULL          AS is_rider,
+             driver_id IS NOT NULL         AS is_driver,
+             CASE WHEN rider_id IS NOT NULL AND driver_id IS NOT NULL THEN 'rider and driver'
+                  WHEN driver_id IS NOT NULL THEN 'driver'
+                  ELSE 'rider' END         AS customer_role,
+             'shared'                      AS system
+      FROM u
+      UNION ALL
+      SELECT '-1', CAST(NULL AS string), CAST(NULL AS string), false, false, 'prospect', 'shared'
+
+quality:
+  row_rules:
+    - name: valid_customer_role
+      category: validity
+      sql: "customer_role IN ('rider', 'driver', 'rider and driver', 'prospect')"
+  dataset_rules:
+    - unique:
+        columns: [customer_sk]
+      name: customer_sk_unique
+      category: uniqueness
+      description: No two rows share the same customer_sk.
+
+materialization:
+  strategy: overwrite
+  format: delta
+
+links:
+  - name: mp_riders
+    type: table
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_rider_profiles"
+  - name: mp_drivers
+    type: table
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_driver_profiles"
