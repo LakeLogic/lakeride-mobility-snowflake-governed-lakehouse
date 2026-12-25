@@ -8,6 +8,8 @@ info:
   table_name: '{gold_layer}_fact_cases'
   system: salesforce
   domain: business
+  data_product: support_case_operations
+  data_product_output: gold_fact_cases
 
 model:
   fields:

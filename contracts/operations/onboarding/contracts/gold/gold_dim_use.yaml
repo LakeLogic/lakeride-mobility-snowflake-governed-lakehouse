@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_dim_use'
   system: onboarding
   domain: operations
+  data_product: driver_compliance
+  data_product_output: gold_dim_use
 
 model:
   fields:

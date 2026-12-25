@@ -10,6 +10,8 @@ info:
   table_name: '{gold_layer}_dim_sms_logs_status'
   system: twilio
   domain: operations
+  data_product: sms_messaging
+  data_product_output: gold_dim_sms_logs_status
 
 model:
   fields:

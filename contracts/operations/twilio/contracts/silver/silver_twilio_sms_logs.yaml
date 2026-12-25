@@ -102,11 +102,9 @@ quality:
     category: completeness
     description: status is always present (never null).
   - name: status_accepted_values
-    sql: status IS NULL OR status IN ('active', 'deleted', 'inactive', 'pending',
-      'suspended')
+    sql: status IS NULL OR status IN ('queued', 'sending', 'sent', 'delivered', 'undelivered', 'failed', 'received', 'read')
     category: validity
-    description: 'status is one of: active, deleted, inactive, pending, suspended
-      when present.'
+    description: 'status is one of: queued, sending, sent, delivered, undelivered, failed, received, read when present.'
 
 transformations:
 - deduplicate:

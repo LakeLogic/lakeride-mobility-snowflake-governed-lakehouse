@@ -4,11 +4,10 @@ __pycache__/
 .venv/
 .bundle/
 .pytest_cache/
-
 # secrets
 .env
 deploy/.env
-
 # Snowflake sample/tutorial notebooks (not part of this demo)
 Getting Started with Dynamic Tables.ipynb
 Introduction to Apache Iceberg.ipynb
+local.settings.json

@@ -48,7 +48,7 @@ model:
 
 source:
   type: table
-  path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_rider_profiles"
+  path: "table:{domain_catalog_prefix}_marketplace.{silver_layer}.silver_lakeride_rider_profiles"
   # Rebuilt in full: one person can appear in either profile table.
   load_mode: full
 
@@ -99,7 +99,7 @@ materialization:
 links:
   - name: mp_riders
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_rider_profiles"
+    path: "table:{domain_catalog_prefix}_marketplace.{silver_layer}.silver_lakeride_rider_profiles"
   - name: mp_drivers
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_driver_profiles"
+    path: "table:{domain_catalog_prefix}_marketplace.{silver_layer}.silver_lakeride_driver_profiles"

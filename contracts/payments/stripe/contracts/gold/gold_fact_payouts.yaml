@@ -120,10 +120,10 @@ transformations:
 links:
 - name: gold_dim_driver_profiles
   type: table
-  path: table:`{domain_catalog_prefix}_marketplace`.{gold_layer}.{gold_layer}_dim_driver_profiles
+  path: table:{domain_catalog_prefix}_marketplace.{gold_layer}.{gold_layer}_dim_driver_profiles
 - name: gold_dim_currency
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_currency
+  path: table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_currency
 
 upstream:
 - gold_dim_currency

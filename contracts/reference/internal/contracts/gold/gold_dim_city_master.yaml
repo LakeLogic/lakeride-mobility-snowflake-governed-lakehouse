@@ -152,3 +152,18 @@ transformations:
   derive:
     field: system
     sql: '''internal'''
+
+downstream:
+  - type: semantic_model
+    name: sm_lakeride_gold
+    platform: powerbi
+    managed: false
+    consumers:
+      - type: report
+        name: rpt_lakeride_executive
+        platform: powerbi
+        managed: false
+  - type: semantic_model
+    name: sm_lakeride_marketing
+    platform: powerbi
+    managed: false

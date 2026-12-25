@@ -30,75 +30,81 @@ primary_key: [kpi_date, city_code, vehicle_type]
 
 model:
   fields:
-    # ── Dimensions ──
-    - name: kpi_date
-      type: date
-      required: true
-      description: "Calendar date the charge was created (UTC). Payouts use their arrival date."
-    - name: city_code
-      type: string
-      description: "Joined from silver_lakeride_trip_completed via charge.trip_id → trip.city_code."
-    - name: vehicle_type
-      type: string
-      description: "Joined from silver_lakeride_trip_completed."
-    - name: date_key
-      type: integer
-      required: false
-      foreign_key:
-        contract: gold_dim_date
-        column: date_key
-      description: Key of the date dimension for kpi_date (YYYYMMDD), read from gold_dim_date; empty when the dimension has no row for that day.
-    - name: city_sk
-      type: string
-      required: true
-      foreign_key:
-        contract: gold_dim_city_master
-        column: city_master_sk
-      description: Surrogate key of the city's current row in gold_dim_city_master; '-1' when the dimension does not know the city.
-    - name: vehicle_type_sk
-      type: string
-      required: true
-      foreign_key:
-        contract: gold_dim_vehicle_type
-        column: vehicle_type_sk
-      description: Surrogate key of gold_dim_vehicle_type; '-1' when the dimension does not know the vehicle type.
-    # ── Revenue facts ──
-    - name: gross_revenue_amount
-      type: float
-      description: "Sum of succeeded stripe_charges.amount, converted to GBP at the charge day's rate."
-    - name: platform_commission_amount
-      type: float
-      description: "Platform take from gross (currently 25% of fare)."
-    - name: driver_payout_amount
-      type: float
-      description: "Sum of paid stripe_payouts.amount arriving this day for drivers whose home city and vehicle type match this row, converted to GBP at the arrival day's rate. Not matched to individual trips."
-    - name: refund_amount
-      type: float
-      description: "Sum of succeeded stripe_refunds.amount against this row's charges, converted to GBP at the charge day's rate (subtract from gross to get net)."
-    - name: refund_count
-      type: integer
-      description: Number of refunds on the day's charges.
-    - name: net_revenue_amount
-      type: float
-      description: "gross_revenue_amount - refund_amount."
-    - name: trip_count
-      type: integer
-      description: "Count of distinct charged trips (excludes cancelled)."
-    - name: unconverted_count
-      type: int
-      description: "Charges, refunds and payouts on this row left out because gold_fact_fx_rates_daily has no GBP rate for their currency and day. Zero means every amount is in the totals."
-    - name: currency
-      type: string
-      description: "Always 'GBP': every amount is converted with gold_fact_fx_rates_daily. Amounts with no rate are counted in unconverted_count instead."
-    - name: system
-      type: string
-      required: true
-      description: Source system this row came from
-
+  - name: kpi_date
+    type: date
+    required: true
+    description: Calendar date the charge was created (UTC). Payouts use their arrival date.
+  - name: city_code
+    type: string
+    description: Joined from silver_lakeride_trip_completed via charge.trip_id → trip.city_code.
+  - name: vehicle_type
+    type: string
+    description: Joined from silver_lakeride_trip_completed.
+  - name: date_key
+    type: integer
+    required: false
+    foreign_key:
+      contract: gold_dim_date
+      column: date_key
+    description: Key of the date dimension for kpi_date (YYYYMMDD), read from gold_dim_date; empty when the 
+      dimension has no row for that day.
+  - name: city_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_city_master
+      column: city_master_sk
+    description: Surrogate key of the city's current row in gold_dim_city_master; '-1' when the dimension does not 
+      know the city.
+  - name: vehicle_type_sk
+    type: string
+    required: true
+    foreign_key:
+      contract: gold_dim_vehicle_type
+      column: vehicle_type_sk
+    description: Surrogate key of gold_dim_vehicle_type; '-1' when the dimension does not know the vehicle type.
+  - name: gross_revenue_amount
+    type: float
+    description: Sum of succeeded stripe_charges.amount, converted to GBP at the charge day's rate.
+  - name: platform_commission_amount
+    type: float
+    description: Platform take from gross (currently 25% of fare).
+  - name: driver_payout_amount
+    type: float
+    description: Sum of paid stripe_payouts.amount arriving this day for drivers whose home city and vehicle type 
+      match this row, converted to GBP at the arrival day's rate. Not matched to individual trips.
+  - name: refund_amount
+    type: float
+    description: Sum of succeeded stripe_refunds.amount against this row's charges, converted to GBP at the charge 
+      day's rate (subtract from gross to get net).
+  - name: refund_count
+    type: integer
+    description: Number of refunds on the day's charges.
+  - name: net_revenue_amount
+    type: float
+    description: gross_revenue_amount - refund_amount.
+  - name: trip_count
+    type: integer
+    description: Count of distinct charged trips (excludes cancelled).
+  - name: unconverted_count
+    type: int
+    description: Charges, refunds and payouts on this row left out because gold_fact_fx_rates_daily has no GBP rate
+      for their currency and day. Zero means every amount is in the totals.
+  - name: invalid_refund_charge_count
+    type: int
+    description: Charges whose successful refunds exceed the charge or lack consistent amounts or currencies.
+  - name: currency
+    type: string
+    description: "Always 'GBP': every amount is converted with gold_fact_fx_rates_daily. Amounts with no rate are counted
+      in unconverted_count instead."
+  - name: system
+    type: string
+    required: true
+    description: Source system this row came from
 source:
   type: table
   # Primary fact source. Joins are declared in `transformations` below.
-  path: "table:`{domain_catalog_prefix}_payments`.silver.silver_stripe_charges"
+  path: "table:{domain_catalog_prefix}_payments.{silver_layer}.silver_stripe_charges"
   # Stays full (deliberate): an aggregate over its sources. An incremental batch
   # holds only new rows, so re-grouping it would overwrite a complete aggregate
   # with a partial one; the engine has no recompute-affected-keys mode.
@@ -107,103 +113,123 @@ source:
 transformations:
   # Charges attributed to (city, vehicle) via trips + driver_profiles
   # (vehicle_type lives on the driver, not the trip). All physical LINK reads.
-  - phase: pre
-    sql: |
-      WITH fx AS (
-        -- GBP rates by day; GBP itself converts at 1.
-        SELECT rate_date, base_currency AS currency, CAST(rate AS double) AS to_gbp
-        FROM gold_fact_fx_rates WHERE quote_currency = 'GBP'
-      ),
-      c AS (
-        -- Succeeded charges for completed trips, by the day the charge was created, in GBP.
-        SELECT to_date(pc.created_at)    AS kpi_date,
-               t.city_code               AS city_code,
-               dv.vehicle_type           AS vehicle_type,
-               pc.trip_id                AS trip_id,
-               pc.charge_id              AS charge_id,
-               CASE WHEN pc.currency = 'GBP' THEN 1.0 ELSE fx.to_gbp END AS to_gbp,
-               CAST(pc.amount AS double) * CASE WHEN pc.currency = 'GBP' THEN 1.0 ELSE fx.to_gbp END AS amount_gbp
-        FROM pay_charges pc
-        JOIN silver_lakeride_trip_completed t ON pc.trip_id = t.trip_id
-        LEFT JOIN mp_drivers dv ON dv.driver_id = t.driver_id
-        LEFT JOIN fx ON fx.rate_date = to_date(pc.created_at) AND fx.currency = pc.currency
-        WHERE pc.status = 'succeeded'
-      ),
-      agg AS (
-        SELECT kpi_date, city_code, vehicle_type,
-               SUM(amount_gbp)                                  AS gross_revenue_amount,
-               COUNT(DISTINCT CASE WHEN amount_gbp IS NOT NULL THEN trip_id END) AS trip_count,
-               SUM(CASE WHEN amount_gbp IS NULL THEN 1 ELSE 0 END)       AS unconverted
-        FROM c GROUP BY kpi_date, city_code, vehicle_type
-      ),
-      rf AS (
-        -- Succeeded refunds against those charges, at the charge day's rate.
-        SELECT c.kpi_date, c.city_code, c.vehicle_type,
-               SUM(CAST(r.amount AS double) * c.to_gbp)         AS refund_amount,
-               SUM(CASE WHEN (c.to_gbp IS NOT NULL) AND r.refund_id IS NOT NULL THEN 1 ELSE 0 END) AS refund_count,
-               SUM(CASE WHEN c.to_gbp IS NULL THEN 1 ELSE 0 END)         AS unconverted
-        FROM c JOIN silver_stripe_refunds r
-          ON r.charge_id = c.charge_id AND r.status = 'succeeded'
-        GROUP BY c.kpi_date, c.city_code, c.vehicle_type
-      ),
-      pg AS (
-        -- Paid payouts by arrival day and the driver's home city / vehicle type, in GBP. Each
-        -- payout is counted once; Stripe payouts carry no trip, so none is spread across trips.
-        SELECT to_date(p.arrival_date) AS kpi_date,
-               dv.city_code            AS city_code,
-               dv.vehicle_type         AS vehicle_type,
-               SUM(CAST(p.amount AS double) * CASE WHEN p.currency = 'GBP' THEN 1.0 ELSE fx.to_gbp END) AS driver_payout_amount,
-               SUM(CASE WHEN p.currency <> 'GBP' AND fx.to_gbp IS NULL OR p.currency IS NULL THEN 1 ELSE 0 END) AS unconverted
-        FROM silver_stripe_payouts p
-        JOIN mp_drivers dv ON dv.driver_id = p.driver_id
-        LEFT JOIN fx ON fx.rate_date = to_date(p.arrival_date) AND fx.currency = p.currency
-        -- An undated paid payout cannot be placed on a day; Silver quarantines it
-        -- (silver_stripe_payouts: paid_payout_has_arrival_date), so none should reach here.
-        WHERE p.status = 'paid' AND p.arrival_date IS NOT NULL
-        GROUP BY to_date(p.arrival_date), dv.city_code, dv.vehicle_type
-      ),
-      k AS (
-        -- Every day/city/vehicle with a charge OR a payout: a payout on a day with no charge in
-        -- that city still lands in a row instead of disappearing.
-        SELECT kpi_date, city_code, vehicle_type FROM agg
-        UNION
-        SELECT kpi_date, city_code, vehicle_type FROM pg
-      )
-      SELECT k.kpi_date,
-             k.city_code,
-             k.vehicle_type,
-             dd.date_key                                              AS date_key,
-             COALESCE(dc.city_master_sk, '-1')                        AS city_sk,
-             COALESCE(dv2.vehicle_type_sk, '-1')                      AS vehicle_type_sk,
-             COALESCE(agg.gross_revenue_amount, 0.0)                  AS gross_revenue_amount,
-             0.25 * COALESCE(agg.gross_revenue_amount, 0.0)           AS platform_commission_amount,
-             COALESCE(pg.driver_payout_amount, 0.0)                   AS driver_payout_amount,
-             COALESCE(rf.refund_amount, 0.0)                          AS refund_amount,
-             CAST(COALESCE(rf.refund_count, 0) AS int)                AS refund_count,
-             COALESCE(agg.gross_revenue_amount, 0.0) - COALESCE(rf.refund_amount, 0.0) AS net_revenue_amount,
-             CAST(COALESCE(agg.trip_count, 0) AS int)                 AS trip_count,
-             CAST(COALESCE(agg.unconverted, 0) + COALESCE(rf.unconverted, 0) + COALESCE(pg.unconverted, 0) AS int) AS unconverted_count,
-             'GBP'                                                    AS currency,
-             'stripe'                                                 AS system
-      FROM k
-      LEFT JOIN agg ON agg.kpi_date=k.kpi_date AND agg.city_code IS NOT DISTINCT FROM k.city_code AND agg.vehicle_type IS NOT DISTINCT FROM k.vehicle_type
-      LEFT JOIN rf ON rf.kpi_date=k.kpi_date AND rf.city_code IS NOT DISTINCT FROM k.city_code AND rf.vehicle_type IS NOT DISTINCT FROM k.vehicle_type
-      LEFT JOIN pg ON pg.kpi_date=k.kpi_date AND pg.city_code IS NOT DISTINCT FROM k.city_code AND pg.vehicle_type IS NOT DISTINCT FROM k.vehicle_type
-      LEFT JOIN gold_dim_date dd ON dd.full_date = k.kpi_date
-      LEFT JOIN gold_dim_city_master dc ON dc.city_code = k.city_code AND dc.is_current = true
-      LEFT JOIN gold_dim_vehicle_type dv2 ON dv2.vehicle_type_code = k.vehicle_type
-
+- phase: pre
+  sql: |
+    WITH fx AS (
+      -- GBP rates by day; GBP itself converts at 1.
+      SELECT rate_date, base_currency AS currency, CAST(rate AS double) AS to_gbp
+      FROM gold_fact_fx_rates WHERE quote_currency = 'GBP'
+    ),
+    c AS (
+      -- Succeeded charges for completed trips, by the day the charge was created, in GBP.
+      SELECT to_date(pc.created_at)    AS kpi_date,
+             t.city_code               AS city_code,
+             dv.vehicle_type           AS vehicle_type,
+             pc.trip_id                AS trip_id,
+             pc.charge_id              AS charge_id,
+             pc.amount AS charge_amount, pc.currency AS charge_currency,
+             CASE WHEN pc.currency = 'GBP' THEN 1.0 ELSE fx.to_gbp END AS to_gbp,
+             CAST(pc.amount AS double) * CASE WHEN pc.currency = 'GBP' THEN 1.0 ELSE fx.to_gbp END AS amount_gbp
+      FROM pay_charges pc
+      JOIN silver_lakeride_trip_completed t ON pc.trip_id = t.trip_id
+      LEFT JOIN mp_drivers dv ON dv.driver_id = t.driver_id
+      LEFT JOIN fx ON fx.rate_date = to_date(pc.created_at) AND fx.currency = pc.currency
+      WHERE pc.status = 'succeeded'
+    ),
+    agg AS (
+      SELECT kpi_date, city_code, vehicle_type,
+             SUM(amount_gbp)                                  AS gross_revenue_amount,
+             COUNT(DISTINCT CASE WHEN amount_gbp IS NOT NULL THEN trip_id END) AS trip_count,
+             COUNT(*) FILTER (WHERE amount_gbp IS NULL)       AS unconverted
+      FROM c GROUP BY kpi_date, city_code, vehicle_type
+    ),
+    refund_totals AS (
+      SELECT charge_id, SUM(CAST(amount AS DECIMAL(24,6))) AS refunded,
+             MIN(currency) AS first_currency, MAX(currency) AS last_currency,
+             COUNT(*) - COUNT(currency) + COUNT(*) - COUNT(amount) AS incomplete
+      FROM silver_stripe_refunds WHERE status='succeeded' GROUP BY charge_id
+    ),
+    rf AS (
+      -- Succeeded refunds against those charges, at the charge day's rate.
+      SELECT c.kpi_date, c.city_code, c.vehicle_type,
+             COUNT(DISTINCT CASE WHEN u.refunded > c.charge_amount OR u.incomplete > 0
+               OR c.charge_amount IS NULL OR c.charge_currency IS NULL
+               OR u.first_currency <> c.charge_currency OR u.last_currency <> c.charge_currency
+               THEN c.charge_id END) AS invalid_refunds,
+             SUM(CAST(r.amount AS double) * c.to_gbp)         AS refund_amount,
+             COUNT(r.refund_id) FILTER (WHERE c.to_gbp IS NOT NULL) AS refund_count,
+             COUNT(*) FILTER (WHERE c.to_gbp IS NULL)         AS unconverted
+      FROM c JOIN silver_stripe_refunds r
+        ON r.charge_id = c.charge_id AND r.status = 'succeeded'
+      JOIN refund_totals u ON u.charge_id=c.charge_id
+      GROUP BY c.kpi_date, c.city_code, c.vehicle_type
+    ),
+    pg AS (
+      -- Paid payouts by arrival day and the driver's home city / vehicle type, in GBP. Each
+      -- payout is counted once; Stripe payouts carry no trip, so none is spread across trips.
+      SELECT to_date(p.arrival_date) AS kpi_date,
+             dv.city_code            AS city_code,
+             dv.vehicle_type         AS vehicle_type,
+             SUM(CAST(p.amount AS double) * CASE WHEN p.currency = 'GBP' THEN 1.0 ELSE fx.to_gbp END) AS driver_payout_amount,
+             COUNT(*) FILTER (WHERE p.currency <> 'GBP' AND fx.to_gbp IS NULL OR p.currency IS NULL) AS unconverted
+      FROM silver_stripe_payouts p
+      JOIN mp_drivers dv ON dv.driver_id = p.driver_id
+      LEFT JOIN fx ON fx.rate_date = to_date(p.arrival_date) AND fx.currency = p.currency
+      -- An undated paid payout cannot be placed on a day; Silver quarantines it
+      -- (silver_stripe_payouts: paid_payout_has_arrival_date), so none should reach here.
+      WHERE p.status = 'paid' AND p.arrival_date IS NOT NULL
+      GROUP BY to_date(p.arrival_date), dv.city_code, dv.vehicle_type
+    ),
+    k AS (
+      -- Every day/city/vehicle with a charge OR a payout: a payout on a day with no charge in
+      -- that city still lands in a row instead of disappearing.
+      SELECT kpi_date, city_code, vehicle_type FROM agg
+      UNION
+      SELECT kpi_date, city_code, vehicle_type FROM pg
+    )
+    SELECT k.kpi_date,
+           k.city_code,
+           k.vehicle_type,
+           dd.date_key                                              AS date_key,
+           COALESCE(dc.city_master_sk, '-1')                        AS city_sk,
+           COALESCE(dv2.vehicle_type_sk, '-1')                      AS vehicle_type_sk,
+           COALESCE(agg.gross_revenue_amount, 0.0)                  AS gross_revenue_amount,
+           0.25 * COALESCE(agg.gross_revenue_amount, 0.0)           AS platform_commission_amount,
+           COALESCE(pg.driver_payout_amount, 0.0)                   AS driver_payout_amount,
+           COALESCE(rf.refund_amount, 0.0)                          AS refund_amount,
+           CAST(COALESCE(rf.refund_count, 0) AS int)                AS refund_count,
+           COALESCE(agg.gross_revenue_amount, 0.0) - COALESCE(rf.refund_amount, 0.0) AS net_revenue_amount,
+           CAST(COALESCE(agg.trip_count, 0) AS int)                 AS trip_count,
+           CAST(COALESCE(agg.unconverted, 0) + COALESCE(rf.unconverted, 0) + COALESCE(pg.unconverted, 0) AS int) AS unconverted_count,
+           CAST(COALESCE(rf.invalid_refunds,0) AS int) AS invalid_refund_charge_count,
+           'GBP'                                                    AS currency,
+           'stripe'                                                 AS system
+    FROM k
+    LEFT JOIN agg ON agg.kpi_date=k.kpi_date AND agg.city_code IS NOT DISTINCT FROM k.city_code AND agg.vehicle_type IS NOT DISTINCT FROM k.vehicle_type
+    LEFT JOIN rf ON rf.kpi_date=k.kpi_date AND rf.city_code IS NOT DISTINCT FROM k.city_code AND rf.vehicle_type IS NOT DISTINCT FROM k.vehicle_type
+    LEFT JOIN pg ON pg.kpi_date=k.kpi_date AND pg.city_code IS NOT DISTINCT FROM k.city_code AND pg.vehicle_type IS NOT DISTINCT FROM k.vehicle_type
+    LEFT JOIN gold_dim_date dd ON dd.full_date = k.kpi_date
+    LEFT JOIN gold_dim_city_master dc ON dc.city_code = k.city_code AND dc.is_current = true
+    LEFT JOIN gold_dim_vehicle_type dv2 ON dv2.vehicle_type_code = k.vehicle_type
 quality:
   row_rules:
-    - name: net_revenue_non_negative
-      category: validity
-      sql: "net_revenue_amount IS NULL OR net_revenue_amount >= 0"
-    - name: refund_le_gross
-      category: consistency
-      sql: "refund_amount IS NULL OR gross_revenue_amount IS NULL OR refund_amount <= gross_revenue_amount"
-    - name: trip_count_positive
-      category: validity
-      sql: "trip_count IS NULL OR trip_count >= 0"
+  - name: net_revenue_non_negative
+    category: validity
+    sql: net_revenue_amount IS NULL OR net_revenue_amount >= 0
+  - name: refund_le_gross
+    category: consistency
+    sql: refund_amount IS NULL OR gross_revenue_amount IS NULL OR refund_amount <= gross_revenue_amount
+  - name: trip_count_positive
+    category: validity
+    sql: trip_count IS NULL OR trip_count >= 0
+  - name: refunds_valid_per_charge
+    category: consistency
+    sql: invalid_refund_charge_count = 0
+    description: Check each charge before publishing the daily total.
+  - name: revenue_fx_complete
+    category: completeness
+    sql: unconverted_count = 0
+    description: Hold incomplete totals until all exchange rates are available.
   dataset_rules: []
 
 materialization:
@@ -215,31 +241,31 @@ materialization:
 links:
   - name: pay_charges
     type: table
-    path: "table:`{domain_catalog_prefix}_payments`.silver.silver_stripe_charges"
+    path: "table:{domain_catalog_prefix}_payments.{silver_layer}.silver_stripe_charges"
   - name: silver_lakeride_trip_completed
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_trip_completed"
+    path: "table:{domain_catalog_prefix}_marketplace.{silver_layer}.silver_lakeride_trip_completed"
   - name: mp_drivers
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_driver_profiles"
+    path: "table:{domain_catalog_prefix}_marketplace.{silver_layer}.silver_lakeride_driver_profiles"
   - name: silver_stripe_refunds
     type: table
-    path: "table:`{domain_catalog_prefix}_payments`.silver.silver_stripe_refunds"
+    path: "table:{domain_catalog_prefix}_payments.{silver_layer}.silver_stripe_refunds"
   - name: silver_stripe_payouts
     type: table
-    path: "table:`{domain_catalog_prefix}_payments`.silver.silver_stripe_payouts"
+    path: "table:{domain_catalog_prefix}_payments.{silver_layer}.silver_stripe_payouts"
   - name: gold_fact_fx_rates
     type: table
-    path: "table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_fact_fx_rates_daily"
+    path: "table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_fact_fx_rates_daily"
   - name: gold_dim_date
     type: table
-    path: "table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_date"
+    path: "table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_date"
   - name: gold_dim_city_master
     type: table
-    path: "table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_city_master"
+    path: "table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_city_master"
   - name: gold_dim_vehicle_type
     type: table
-    path: "table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_vehicle_type"
+    path: "table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_vehicle_type"
 
 upstream:
   - gold_fact_fx_rates_daily
@@ -247,6 +273,96 @@ upstream:
   - gold_dim_city_master
   - gold_dim_vehicle_type
 
+metrics:
+- name: Gross revenue
+  of: City day
+  expression: SUM(gross_revenue_amount)
+  unit: GBP
+  additivity: additive
+  description: Succeeded charges, converted to GBP at the charge day's rate.
+- name: Refund amount
+  of: City day
+  expression: SUM(refund_amount)
+  unit: GBP
+  additivity: additive
+  description: Succeeded refunds against the day's charges, in GBP.
+- name: Net revenue
+  of: City day
+  expression: SUM(net_revenue_amount)
+  unit: GBP
+  additivity: additive
+  description: Gross revenue less refunds, in GBP.
+- name: Platform commission
+  of: City day
+  expression: SUM(platform_commission_amount)
+  unit: GBP
+  additivity: additive
+  description: The platform's take from gross revenue, in GBP.
+- name: Take rate
+  of: City day
+  type: ratio
+  numerator: Platform commission
+  denominator: Gross revenue
+  unit: '%'
+  additivity: non_additive
+  description: The share of gross revenue the platform keeps.
+- name: Driver share of gross
+  of: City day
+  expression: SUM(gross_revenue_amount) - SUM(platform_commission_amount)
+  unit: GBP
+  additivity: additive
+  description: Gross revenue less the platform's commission, in GBP. Not what was paid out on the day.
+- name: Refund rate
+  of: City day
+  type: ratio
+  numerator: Refund amount
+  denominator: Gross revenue
+  unit: '%'
+  additivity: non_additive
+  description: Refunds as a share of gross revenue.
+- name: Charged trips
+  of: City day
+  expression: SUM(trip_count)
+  additivity: additive
+  description: Distinct trips with a succeeded charge, cancelled trips excluded.
+- name: Net revenue per charged trip
+  of: City day
+  type: ratio
+  numerator: Net revenue
+  denominator: Charged trips
+  unit: GBP
+  additivity: non_additive
+  description: Net revenue divided by charged trips.
+- name: Gross revenue per charged trip
+  of: City day
+  type: ratio
+  numerator: Gross revenue
+  denominator: Charged trips
+  unit: GBP
+  additivity: non_additive
+  description: Gross revenue divided by charged trips.
+- name: Unconverted charges
+  of: City day
+  expression: SUM(unconverted_count)
+  additivity: additive
+  description: Charges left out of revenue because their day had no FX rate. Never guessed.
+- name: Days with unconverted charges
+  of: City day
+  expression: COUNT(DISTINCT CASE WHEN unconverted_count > 0 THEN kpi_date END)
+  additivity: non_additive
+  description: Days on which at least one charge was left out for lack of an FX rate.
+- name: Average daily gross revenue
+  of: City day
+  expression: SUM(gross_revenue_amount) / COUNT(DISTINCT kpi_date)
+  unit: GBP
+  additivity: non_additive
+  description: Gross revenue per day that has revenue.
+- name: Average daily net revenue
+  of: City day
+  expression: SUM(net_revenue_amount) / COUNT(DISTINCT kpi_date)
+  unit: GBP
+  additivity: non_additive
+  description: Net revenue per day that has revenue.
 downstream:
   - type: semantic_model
     name: "sm_lakeride_gold"

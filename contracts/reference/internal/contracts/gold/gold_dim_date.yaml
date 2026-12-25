@@ -167,3 +167,16 @@ external_logic:
     start_date: '2020-01-01'
     end_date: '2030-12-31'
     fiscal_year_start_month: 1
+
+downstream:
+  - type: semantic_model
+    name: sm_lakeride_marketing
+    platform: powerbi
+    managed: false
+  - type: semantic_model
+    name: sm_lakeride_gold
+    platform: powerbi
+    consumers:
+      - type: report
+        name: rpt_lakeride_executive
+        platform: powerbi

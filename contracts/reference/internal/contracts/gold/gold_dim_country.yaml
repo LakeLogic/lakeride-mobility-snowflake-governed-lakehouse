@@ -84,3 +84,9 @@ transformations:
   derive:
     field: system
     sql: '''internal'''
+
+downstream:
+  - type: semantic_model
+    name: sm_lakeride_marketing
+    platform: powerbi
+    managed: false

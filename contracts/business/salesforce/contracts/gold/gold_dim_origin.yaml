@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_dim_origin'
   system: salesforce
   domain: business
+  data_product: support_case_operations
+  data_product_output: gold_dim_origin
 
 model:
   fields:

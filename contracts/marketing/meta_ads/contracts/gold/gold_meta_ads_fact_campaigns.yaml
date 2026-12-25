@@ -10,6 +10,8 @@ info:
   table_name: '{gold_layer}_meta_ads_fact_campaigns'
   system: meta_ads
   domain: marketing
+  data_product: cross_channel_campaign_performance
+  data_product_output: gold_meta_ads_fact_campaigns
 
 model:
   fields:
@@ -127,7 +129,7 @@ transformations:
 links:
 - name: gold_dim_currency
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_currency
+  path: table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_currency
 
 upstream:
 - gold_dim_currency

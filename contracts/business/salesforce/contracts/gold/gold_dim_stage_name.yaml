@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_dim_stage_name'
   system: salesforce
   domain: business
+  data_product: sales_opportunities
+  data_product_output: gold_dim_stage_name
 
 model:
   fields:

@@ -27,6 +27,22 @@ model:
     required: true
     description: Unique identifier for each rider in the Lakeride marketplace. Used
       to link a rider to their trips, payments and support history.
+  - name: city_code
+    type: string
+    required: false
+    description: Short code for the city the rider is associated with.
+  - name: status
+    type: string
+    required: false
+    description: Current state of the rider's account, such as active or inactive.
+  - name: preferred_payment_method
+    type: string
+    required: false
+    description: The payment method the rider prefers to use for trips.
+  - name: updated_at
+    type: timestamp
+    required: false
+    description: When the rider's profile last changed. A new version of the row starts here.
   - name: effective_from
     type: timestamp
     required: false

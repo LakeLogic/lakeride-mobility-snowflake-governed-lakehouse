@@ -11,6 +11,8 @@ info:
   table_name: '{gold_layer}_dim_device_os'
   system: google_analytics
   domain: marketing
+  data_product: digital_behaviour_analytics
+  data_product_output: gold_dim_device_os
 
 model:
   fields:

@@ -12,6 +12,8 @@ info:
   table_name: '{gold_layer}_fact_sms_logs'
   system: twilio
   domain: operations
+  data_product: sms_messaging
+  data_product_output: gold_fact_sms_logs
 
 model:
   fields:
@@ -140,7 +142,7 @@ transformations:
 links:
 - name: gold_dim_currency
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_currency
+  path: table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_currency
 - name: gold_dim_sms_logs_status
   type: table
   path: table:{gold_root}.{gold_layer}_dim_sms_logs_status

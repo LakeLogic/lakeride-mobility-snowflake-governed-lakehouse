@@ -14,6 +14,8 @@ info:
   table_name: '{gold_layer}_fact_driver_telemetry'
   system: lakeride
   domain: marketplace
+  data_product: driver_telemetry_monitoring
+  data_product_output: gold_fact_driver_telemetry
 
 model:
   fields:
@@ -139,7 +141,7 @@ links:
   path: table:{gold_root}.{gold_layer}_dim_driver_profiles
 - name: gold_dim_city_master
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_city_master
+  path: table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_city_master
 - name: gold_dim_driver_telemetry_status
   type: table
   path: table:{gold_root}.{gold_layer}_dim_driver_telemetry_status

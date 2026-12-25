@@ -11,6 +11,8 @@ info:
   table_name: '{gold_layer}_lakeride_dim_platform'
   system: lakeride
   domain: marketplace
+  data_product: rider_app_engagement
+  data_product_output: gold_lakeride_dim_platform
 
 model:
   fields:

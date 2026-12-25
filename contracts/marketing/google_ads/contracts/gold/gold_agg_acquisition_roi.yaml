@@ -16,9 +16,9 @@ info:
 model:
   fields:
     - name: date
-      type: string
+      type: date
       required: true
-      description: "Aggregation grain (kept as string to match silver type)"
+      description: "Aggregation grain (the campaign day, the same type as silver)"
     - name: total_cost
       type: float
       description: Total ad spend.
@@ -102,15 +102,6 @@ quality:
   dataset_rules: []
 
 downstream:
-  - type: semantic_model
-    name: "sm_lakeride_gold"
-    platform: powerbi
-    managed: false
-    consumers:
-      - type: report
-        name: "rpt_lakeride_executive"
-        platform: powerbi
-        managed: false
   - type: semantic_model
     name: "sm_lakeride_marketing"
     platform: powerbi

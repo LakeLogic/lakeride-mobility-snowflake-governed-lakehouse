@@ -49,7 +49,7 @@ model:
 
 source:
   type: table
-  path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_hubspot_email_campaigns"
+  path: "table:{domain_catalog_prefix}_marketing.{silver_layer}.silver_hubspot_email_campaigns"
   # Rebuilt in full: a campaign's channels and dates span every source.
   load_mode: full
 
@@ -100,10 +100,10 @@ materialization:
 links:
   - name: mkt_google_ads
     type: table
-    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_google_ads_campaigns"
+    path: "table:{domain_catalog_prefix}_marketing.{silver_layer}.silver_google_ads_campaigns"
   - name: mkt_meta_ads
     type: table
-    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_meta_ads_campaigns"
+    path: "table:{domain_catalog_prefix}_marketing.{silver_layer}.silver_meta_ads_campaigns"
   - name: mkt_hubspot_email
     type: table
-    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_hubspot_email_campaigns"
+    path: "table:{domain_catalog_prefix}_marketing.{silver_layer}.silver_hubspot_email_campaigns"
