@@ -221,10 +221,10 @@ transformations:
 links:
 - name: gold_dim_rider_profiles
   type: table
-  path: table:`{domain_catalog_prefix}_marketplace`.{gold_layer}.{gold_layer}_dim_rider_profiles
+  path: table:{domain_catalog_prefix}_marketplace.{gold_layer}.{gold_layer}_dim_rider_profiles
 - name: gold_dim_driver_profiles
   type: table
-  path: table:`{domain_catalog_prefix}_marketplace`.{gold_layer}.{gold_layer}_dim_driver_profiles
+  path: table:{domain_catalog_prefix}_marketplace.{gold_layer}.{gold_layer}_dim_driver_profiles
 - name: gold_dim_support_tickets_status
   type: table
   path: table:{gold_root}.{gold_layer}_dim_support_tickets_status
@@ -265,9 +265,9 @@ metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 
 metrics:
-- name: Support tickets
-  also_called: [tickets]
-  of: Support ticket
-  expression: COUNT(*)
-  additivity: additive
-  description: Tickets riders and drivers raised with support.
+  - name: Support tickets
+    also_called: [tickets]
+    of: Support ticket
+    expression: COUNT(*)
+    additivity: additive
+    description: Tickets riders and drivers raised with support.

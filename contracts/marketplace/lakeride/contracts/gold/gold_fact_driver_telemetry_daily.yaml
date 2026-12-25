@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: driver_telemetry_monitoring
+  data_product_output: gold_fact_driver_telemetry_daily
   title: Gold — Fact Driver Telemetry Daily
   target_layer: gold
   description: Daily driver telemetry from the lakeride marketplace system, keyed

@@ -6,7 +6,7 @@
       "compute": "LAKELOGIC_LAKEHOUSE_WH",
       "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
       "container": "LAKERIDE_DEV",
-      "engine_version": "2.10.0",
+      "engine_version": "2.14.5",
       "engine_wheel": null,
       "landing_root": "@LAKERIDE_DEV_{domain}.FILES.LANDING/{system}",
       "log_root": "@LAKERIDE_DEV.\"pipeline\".\"lakelogic_logs\"",
@@ -16,5 +16,8 @@
     }
   },
   "platform": "snowflake",
-  "unset_environments": []
+  "unset_environments": [
+    "staging",
+    "prod"
+  ]
 }

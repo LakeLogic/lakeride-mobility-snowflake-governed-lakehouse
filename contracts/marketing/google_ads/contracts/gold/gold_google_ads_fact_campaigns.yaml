@@ -11,6 +11,8 @@ info:
   table_name: '{gold_layer}_google_ads_fact_campaigns'
   system: google_ads
   domain: marketing
+  data_product: cross_channel_campaign_performance
+  data_product_output: gold_google_ads_fact_campaigns
 
 model:
   fields:

@@ -13,6 +13,8 @@ info:
   table_name: '{gold_layer}_dim_driver_telemetry_status'
   system: lakeride
   domain: marketplace
+  data_product: driver_telemetry_monitoring
+  data_product_output: gold_dim_driver_telemetry_status
 
 model:
   fields:

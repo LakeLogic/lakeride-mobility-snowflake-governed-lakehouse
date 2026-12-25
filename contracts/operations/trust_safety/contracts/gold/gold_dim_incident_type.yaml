@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_dim_incident_type'
   system: trust_safety
   domain: operations
+  data_product: incident_reporting
+  data_product_output: gold_dim_incident_type
 
 model:
   fields:

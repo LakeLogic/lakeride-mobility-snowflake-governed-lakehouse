@@ -137,10 +137,10 @@ transformations:
 links:
 - name: gold_dim_driver_profiles
   type: table
-  path: table:`{domain_catalog_prefix}_marketplace`.{gold_layer}.{gold_layer}_dim_driver_profiles
+  path: table:{domain_catalog_prefix}_marketplace.{gold_layer}.{gold_layer}_dim_driver_profiles
 - name: gold_dim_city_master
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_city_master
+  path: table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_city_master
 - name: gold_dim_service
   type: table
   path: table:{gold_root}.{gold_layer}_dim_service
@@ -165,18 +165,18 @@ metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 
 metrics:
-- name: Expense receipts
-  of: Receipt
-  expression: COUNT(*)
-  additivity: additive
-  description: Expense receipts drivers submitted.
-- name: Expense total
-  of: Receipt
-  expression: SUM(total_amount)
-  additivity: additive
-  description: The total on drivers' expense receipts, VAT included.
-- name: Expense VAT total
-  of: Receipt
-  expression: SUM(vat_amount)
-  additivity: additive
-  description: The VAT on drivers' expense receipts.
+  - name: Expense receipts
+    of: Expense receipt
+    expression: COUNT(*)
+    additivity: additive
+    description: Expense receipts drivers submitted.
+  - name: Expense total
+    of: Expense receipt
+    expression: SUM(total_amount)
+    additivity: additive
+    description: The total on drivers' expense receipts, VAT included.
+  - name: Expense VAT total
+    of: Expense receipt
+    expression: SUM(vat_amount)
+    additivity: additive
+    description: The VAT on drivers' expense receipts.

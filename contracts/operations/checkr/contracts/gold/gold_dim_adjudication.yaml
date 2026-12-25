@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_dim_adjudication'
   system: checkr
   domain: operations
+  data_product: background_screening
+  data_product_output: gold_dim_adjudication
 
 model:
   fields:

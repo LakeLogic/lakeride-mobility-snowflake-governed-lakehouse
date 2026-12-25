@@ -138,13 +138,13 @@ transformations:
 links:
 - name: gold_dim_rider_profiles
   type: table
-  path: table:`{domain_catalog_prefix}_marketplace`.{gold_layer}.{gold_layer}_dim_rider_profiles
+  path: table:{domain_catalog_prefix}_marketplace.{gold_layer}.{gold_layer}_dim_rider_profiles
 - name: gold_dim_currency
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_currency
+  path: table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_currency
 - name: gold_dim_payment_method
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_payment_method
+  path: table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_payment_method
 
 upstream:
 - gold_dim_currency

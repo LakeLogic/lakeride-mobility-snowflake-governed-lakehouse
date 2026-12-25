@@ -90,7 +90,7 @@ model:
 
 source:
   type: table
-  path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_hubspot_email_campaigns"
+  path: "table:{domain_catalog_prefix}_marketing.{silver_layer}.silver_hubspot_email_campaigns"
   # Rebuilt in full: contacts are resolved against the current campaign and customer rows.
   load_mode: full
 
@@ -229,13 +229,13 @@ materialization:
 links:
   - name: mkt_email
     type: table
-    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_hubspot_email_campaigns"
+    path: "table:{domain_catalog_prefix}_marketing.{silver_layer}.silver_hubspot_email_campaigns"
   - name: mkt_push
     type: table
-    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_hubspot_push_notifications"
+    path: "table:{domain_catalog_prefix}_marketing.{silver_layer}.silver_hubspot_push_notifications"
   - name: mkt_sessions
     type: table
-    path: "table:`{domain_catalog_prefix}_marketing`.silver.silver_google_analytics_sessions"
+    path: "table:{domain_catalog_prefix}_marketing.{silver_layer}.silver_google_analytics_sessions"
   - name: dim_campaign
     type: table
     path: "table:{gold_root}.{gold_layer}_dim_campaign"
@@ -246,9 +246,3 @@ links:
 upstream:
   - gold_dim_campaign
   - gold_dim_customer
-
-downstream:
-  - type: semantic_model
-    name: "sm_lakeride_marketing"
-    platform: powerbi
-    managed: false

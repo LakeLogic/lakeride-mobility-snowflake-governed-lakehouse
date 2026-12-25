@@ -100,3 +100,9 @@ transformations:
   derive:
     field: receipt_date
     sql: "CAST(CASE WHEN receipt_date LIKE '__/__/____' THEN concat(substr(receipt_date, 7, 4), '-', substr(receipt_date, 4, 2), '-', substr(receipt_date, 1, 2)) ELSE receipt_date END AS DATE)"
+# The receipt prints the time on its own (14:05); joined to the receipt date, so the column holds
+# the date and time its type and description promise.
+- phase: pre
+  derive:
+    field: receipt_time
+    sql: "CASE WHEN receipt_time LIKE '__:__' THEN CAST(concat(CAST(receipt_date AS STRING), ' ', receipt_time, ':00') AS TIMESTAMP) ELSE CAST(receipt_time AS TIMESTAMP) END"

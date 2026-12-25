@@ -13,6 +13,8 @@ info:
   table_name: '{gold_layer}_fact_trip_cancellations'
   system: lakeride
   domain: marketplace
+  data_product: ride_demand_and_fulfilment
+  data_product_output: gold_fact_trip_cancellations
 
 model:
   fields:
@@ -160,10 +162,10 @@ links:
   path: table:{gold_root}.{gold_layer}_dim_rider_profiles
 - name: gold_dim_city_master
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_city_master
+  path: table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_city_master
 - name: gold_dim_cancellation_reason
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_cancellation_reason
+  path: table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_cancellation_reason
 
 upstream:
 - gold_dim_cancellation_reason

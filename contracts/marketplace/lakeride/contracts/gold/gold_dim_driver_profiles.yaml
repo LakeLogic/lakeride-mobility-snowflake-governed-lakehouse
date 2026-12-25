@@ -50,6 +50,10 @@ model:
     required: false
     description: The driver's average customer rating. Used to monitor service quality
       and driver performance.
+  - name: updated_at
+    type: timestamp
+    required: false
+    description: When the driver's profile last changed. A new version of the row starts here.
   - name: effective_from
     type: timestamp
     required: false

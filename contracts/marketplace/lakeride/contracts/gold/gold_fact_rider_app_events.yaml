@@ -12,6 +12,8 @@ info:
   table_name: '{gold_layer}_fact_rider_app_events'
   system: lakeride
   domain: marketplace
+  data_product: rider_app_engagement
+  data_product_output: gold_fact_rider_app_events
 
 model:
   fields:
@@ -149,7 +151,7 @@ links:
   path: table:{gold_root}.{gold_layer}_dim_rider_profiles
 - name: gold_dim_city_master
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{gold_layer}.{gold_layer}_dim_city_master
+  path: table:{domain_catalog_prefix}_reference.{gold_layer}.{gold_layer}_dim_city_master
 - name: gold_lakeride_dim_platform
   type: table
   path: table:{gold_root}.{gold_layer}_lakeride_dim_platform

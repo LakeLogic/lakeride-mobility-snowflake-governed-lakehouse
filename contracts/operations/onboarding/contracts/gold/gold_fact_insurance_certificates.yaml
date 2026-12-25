@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_fact_insurance_certificates'
   system: onboarding
   domain: operations
+  data_product: driver_compliance
+  data_product_output: gold_fact_insurance_certificates
 
 model:
   fields:
@@ -115,7 +117,7 @@ transformations:
 links:
 - name: gold_dim_driver_profiles
   type: table
-  path: table:`{domain_catalog_prefix}_marketplace`.{gold_layer}.{gold_layer}_dim_driver_profiles
+  path: table:{domain_catalog_prefix}_marketplace.{gold_layer}.{gold_layer}_dim_driver_profiles
 - name: gold_dim_use
   type: table
   path: table:{gold_root}.{gold_layer}_dim_use

@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_fact_incident_reports'
   system: trust_safety
   domain: operations
+  data_product: incident_reporting
+  data_product_output: gold_fact_incident_reports
 
 model:
   fields:
@@ -115,7 +117,7 @@ transformations:
 links:
 - name: gold_dim_driver_profiles
   type: table
-  path: table:`{domain_catalog_prefix}_marketplace`.{gold_layer}.{gold_layer}_dim_driver_profiles
+  path: table:{domain_catalog_prefix}_marketplace.{gold_layer}.{gold_layer}_dim_driver_profiles
 - name: gold_dim_incident_type
   type: table
   path: table:{gold_root}.{gold_layer}_dim_incident_type

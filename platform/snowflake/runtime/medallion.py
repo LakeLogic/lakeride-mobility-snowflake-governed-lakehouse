@@ -42,6 +42,17 @@ def _coerce_datetimes(df, cd):
     return df
 
 
+def _writes_scd2_in_place(adapter) -> bool:
+    """True when the installed Core's Snowflake adapter writes SCD2 history in place (it takes
+    ``scd2=``). An older Core keeps the first-load-only path below."""
+    import inspect
+
+    try:
+        return "scd2" in inspect.signature(adapter.write_in_place).parameters
+    except (TypeError, ValueError):
+        return False
+
+
 def _apply_scd2_first_load(df, cd):
     """SCD2 effective-dating is normally applied by the engine's write/merge path, which
     is skipped for non-Spark table: targets — so effective_from/to/is_current arrive
@@ -76,16 +87,101 @@ def _apply_scd2_first_load(df, cd):
     return df
 
 
-#: Formats the engine cannot run as SQL: their files are read locally (pdfplumber / easyocr)
-#: on the notebook, with the polars engine, then written like any other result.
-_FILE_FORMATS = {"pdf", "image", "png", "jpg", "jpeg", "tiff", "docx"}
-
+#: The landing formats Snowflake's COPY INTO loads into the landing table. Every other OLC
+#: format (xml, excel, pdf / image / docx documents, ...) is read locally by Core (_landing_route).
+#: NDJSON / JSONL is TYPE = JSON without STRIP_OUTER_ARRAY: Snowflake reads one document per
+#: line natively, and INFER_SCHEMA + MATCH_BY_COLUMN_NAME turn its top-level keys into columns
+#: exactly as they do for json. LakeFreight's ndjson systems were refused outright (2026-12-10).
 _FILE_FORMAT_SQL = {
     "csv": "TYPE = CSV PARSE_HEADER = TRUE FIELD_OPTIONALLY_ENCLOSED_BY = '\"' "
            "ERROR_ON_COLUMN_COUNT_MISMATCH = FALSE",
     "json": "TYPE = JSON STRIP_OUTER_ARRAY = TRUE",
+    "ndjson": "TYPE = JSON",
+    "jsonl": "TYPE = JSON",
     "parquet": "TYPE = PARQUET",
 }
+
+
+#: OLC ``encoding`` -> Snowflake ENCODING. Anything else is passed upper-cased.
+_ENCODINGS = {
+    "utf-8": "UTF8", "utf8": "UTF8", "utf8-lossy": "UTF8",
+    "latin-1": "ISO-8859-1", "latin1": "ISO-8859-1", "iso-8859-1": "ISO-8859-1",
+    "cp1252": "WINDOWS1252", "windows-1252": "WINDOWS1252",
+    "utf-16": "UTF16", "utf-16le": "UTF16LE", "utf-16be": "UTF16BE",
+}
+
+
+def _sql_str(v):
+    """A Snowflake string literal: backslash and quote escaped."""
+    return "'" + str(v).replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+
+def _csv_has_header(options):
+    opts = options or {}
+    v = opts.get("has_header", opts.get("header", True))
+    if isinstance(v, str):
+        v = v.strip().lower() not in ("false", "0", "no")
+    return bool(v)
+
+
+def _csv_file_format(options=None):
+    """The csv COPY file format with the contract's ``source.options`` applied (OLC CsvOptions:
+    ``delimiter``, ``has_header`` (alias ``header``), ``skip_rows``, ``encoding``, ``quote_char``,
+    ``null_values``; plus ``escape`` / ``escape_char``). Before 2026-12-10 none were passed, so
+    ``delimiter: "|"`` was parsed as comma-separated and every row was quarantined
+    (LakeConform silver_alpha_delim_flow).
+
+    With a header the columns are named from it (PARSE_HEADER); Snowflake refuses SKIP_HEADER
+    beside PARSE_HEADER, so ``skip_rows`` applies only without a header (SKIP_HEADER = n).
+    ``comment_prefix`` has no Snowflake equivalent and is not applied."""
+    opts = options or {}
+    delim = opts.get("delimiter", opts.get("sep"))
+    quote = opts.get("quote_char", opts.get("quote", '"'))
+    escape = opts.get("escape_char", opts.get("escape"))
+    enc = opts.get("encoding")
+    nulls = opts.get("null_values")
+    parts = ["TYPE = CSV"]
+    if _csv_has_header(opts):
+        parts.append("PARSE_HEADER = TRUE")
+    else:
+        parts.append("PARSE_HEADER = FALSE")
+        if opts.get("skip_rows"):
+            parts.append(f"SKIP_HEADER = {int(opts['skip_rows'])}")
+    if delim:
+        delim = "\t" if str(delim).lower() in ("\\t", "tab") else str(delim)
+        parts.append(f"FIELD_DELIMITER = {_sql_str(delim)}")
+    if quote:
+        parts.append(f"FIELD_OPTIONALLY_ENCLOSED_BY = {_sql_str(quote)}")
+    if escape:
+        parts.append(f"ESCAPE = {_sql_str(escape)}")
+    if enc:
+        key = str(enc).strip().lower()
+        parts.append(f"ENCODING = {_sql_str(_ENCODINGS.get(key, str(enc).upper()))}")
+        if key == "utf8-lossy":
+            parts.append("REPLACE_INVALID_CHARACTERS = TRUE")
+    if nulls:
+        if isinstance(nulls, str):
+            nulls = [nulls]
+        parts.append("NULL_IF = (" + ", ".join(_sql_str(n) for n in nulls) + ")")
+    parts.append("ERROR_ON_COLUMN_COUNT_MISMATCH = FALSE")
+    return " ".join(parts)
+
+
+def _file_format_sql(fmt, options=None):
+    """The COPY / INFER_SCHEMA file format for ``fmt``; csv carries the source options."""
+    return _csv_file_format(options) if fmt == "csv" else _FILE_FORMAT_SQL[fmt]
+
+
+def _landing_route(fmt):
+    """``"copy"`` when Snowflake loads the format (COPY INTO the landing table), else
+    ``"local"``: the files are downloaded and Core's polars engine reads them (run_source),
+    with the contract's ``source.options`` (``row_tag``, ``sheet_name``, ``header_row`` ...)
+    applied by Core's own readers. Documents (pdf, image, docx) are read there by pdfplumber /
+    easyocr, as they always were. xml and excel have no COPY file format that keeps their
+    records as rows, so they go the documents' way (2026-12-10). No format means csv, as
+    before."""
+    fmt = (fmt or "csv").lower()
+    return "copy" if fmt in _FILE_FORMAT_SQL else "local"
 
 
 def _split_root(root):
@@ -107,7 +203,16 @@ def _stage_location(path):
     return head.rstrip("/"), (f".*[.]{ext}" if ext else None)
 
 
-def _stage_to_table(conn, path, fmt, entity):
+def _stage_folder(loc):
+    """A stage location as a FOLDER: ``<loc>/``. Snowflake matches a location as a key
+    PREFIX, so ``@stage/claims/claim`` also read ``claims/claim_photo/*.jpg`` (INFER_SCHEMA
+    and COPY failed on a jpg's "invalid UTF8") and ``partner_carriers/partner`` read
+    ``partner_carriers/partner_status_api/`` (LakeFreight, 2026-12-10). Every statement that
+    names a landing folder goes through here."""
+    return str(loc).rstrip("/") + "/"
+
+
+def _stage_to_table(conn, path, fmt, entity, options=None, fields=None):
     """Load the NEW files of a landing folder into the contract's landing table; return
     ``(table, rows_loaded)``.
 
@@ -121,13 +226,18 @@ def _stage_to_table(conn, path, fmt, entity):
 
     The snowflake engine reads TABLES; landing is files. Every column is loaded as text — the
     bronze contract casts — matched to the header by name, so a reordered file still lands.
+    csv ``options`` shape the file format, used by INFER_SCHEMA and COPY alike. A csv with
+    ``has_header: false`` has no names to match: its columns are named from the model
+    ``fields`` (by position, as OLC says) and COPY loads by position.
     """
     import os
 
     fmt = (fmt or "csv").lower()
     if fmt not in _FILE_FORMAT_SQL:
-        raise ValueError(f"landing format {fmt!r} is not loaded on Snowflake (csv, json or parquet)")
+        raise ValueError(f"landing format {fmt!r} is not loaded by COPY on Snowflake "
+                         f"({', '.join(sorted(_FILE_FORMAT_SQL))}); it is read locally")
     loc, pattern = _stage_location(path)
+    folder = _stage_folder(loc)
     stage = loc.lstrip("@").split("/", 1)[0]                # DB.SCHEMA.STAGE
     home = stage.rsplit(".", 1)[0] if stage.count(".") == 2 else None
     name = "LL_LANDING_" + "".join(ch if ch.isalnum() else "_" for ch in str(entity)).upper()
@@ -135,12 +245,16 @@ def _stage_to_table(conn, path, fmt, entity):
     reload = os.environ.get("LAKELOGIC_RELOAD_LANDING", "").strip().lower() in ("1", "true", "yes")
     cur = conn.cursor()
     try:
-        cur.execute(f"CREATE OR REPLACE TEMPORARY FILE FORMAT {name}_FF {_FILE_FORMAT_SQL[fmt]}")
+        cur.execute(f"CREATE OR REPLACE TEMPORARY FILE FORMAT {name}_FF {_file_format_sql(fmt, options)}")
         cols = [r[0] for r in cur.execute(
-            f"SELECT COLUMN_NAME FROM TABLE(INFER_SCHEMA(LOCATION => '{loc}', FILE_FORMAT => '{name}_FF'))"
+            f"SELECT COLUMN_NAME FROM TABLE(INFER_SCHEMA(LOCATION => '{folder}', FILE_FORMAT => '{name}_FF'))"
         ).fetchall()]
         if not cols:
-            raise FileNotFoundError(f"no {fmt} files under {loc}")
+            raise FileNotFoundError(f"no {fmt} files under {folder}")
+        by_position = fmt == "csv" and not _csv_has_header(options)
+        if by_position and fields:
+            # INFER_SCHEMA names a headerless file's columns c1..cn; the model names them.
+            cols = list(fields)[:len(cols)] + cols[len(fields):]
         coldefs = ", ".join(f'"{c.upper()}" VARCHAR' for c in cols)
         cur.execute(f"CREATE TABLE IF NOT EXISTS {table} ({coldefs})")
         have = {d[0] for d in cur.execute(f"SELECT * FROM {table} LIMIT 0").description}
@@ -149,8 +263,14 @@ def _stage_to_table(conn, path, fmt, entity):
                 cur.execute(f'ALTER TABLE {table} ADD COLUMN "{c.upper()}" VARCHAR')
         if reload:
             cur.execute(f"TRUNCATE TABLE {table}")
-        copy = (f"COPY INTO {table} FROM '{loc}' FILE_FORMAT = (FORMAT_NAME = '{name}_FF') "
-                "MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE ON_ERROR = CONTINUE")
+        if by_position:
+            # MATCH_BY_COLUMN_NAME needs PARSE_HEADER; a headerless file loads by position.
+            target = ", ".join(f'"{c.upper()}"' for c in cols)
+            copy = (f"COPY INTO {table} ({target}) FROM '{folder}' "
+                    f"FILE_FORMAT = (FORMAT_NAME = '{name}_FF') ON_ERROR = CONTINUE")
+        else:
+            copy = (f"COPY INTO {table} FROM '{folder}' FILE_FORMAT = (FORMAT_NAME = '{name}_FF') "
+                    "MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE ON_ERROR = CONTINUE")
         if pattern:
             copy += f" PATTERN = '{pattern}'"
         if reload:
@@ -175,19 +295,85 @@ def _clear_landing(conn, table):
 
 
 def _stage_to_local(conn, path):
-    """Download a stage folder's files to a local temp dir; return the local glob."""
+    """Download a stage folder's files to a local temp dir; return the local glob.
+
+    The GET names the folder with its trailing slash (_stage_folder), so a sibling folder
+    sharing the name as a prefix is not downloaded with it (2026-12-10)."""
+    import calendar
+    import hashlib
     import os
+    import shutil
     import tempfile
+    from datetime import datetime
 
     loc, _pattern = _stage_location(path)
-    local = tempfile.mkdtemp(prefix="ll_landing_")
+    # ONE folder per stage location, not a new random one per run (2026-12-11): the path is in
+    # every document row's `file_path`, the documents' key, so a new folder each run gave the
+    # same document a new key and silver added it again. Emptied first, so a file removed
+    # from the stage is not read from an earlier download.
+    local = os.path.join(tempfile.gettempdir(), "ll_landing", hashlib.sha1(loc.encode()).hexdigest()[:16])
+    shutil.rmtree(local, ignore_errors=True)
+    os.makedirs(local, exist_ok=True)
+    folder = _stage_folder(loc)
     cur = conn.cursor()
     try:
-        cur.execute(f"GET '{loc}/' 'file://{local}/'")
+        cur.execute(f"GET '{folder}' 'file://{local}/'")
+        listed = cur.execute(f"LIST '{folder}'").fetchall()
     finally:
         cur.close()
+    # GET stamps every file with the download time, so Core's incremental check (new files by
+    # modified time) took every file as new on every run and an appending bronze table loaded
+    # them again. Each file gets the stage's last_modified back.
+    for row in listed:
+        name, modified = str(row[0]), row[3] if len(row) > 3 else None
+        if not modified:
+            continue
+        try:
+            ts = calendar.timegm(datetime.strptime(str(modified), "%a, %d %b %Y %H:%M:%S %Z").timetuple())  # noqa: DTZ007  GMT
+        except ValueError:
+            continue
+        for root, _dirs, files in os.walk(local):
+            for f in files:
+                full = os.path.join(root, f)
+                rel = os.path.relpath(full, local).replace("\\", "/")
+                if name.endswith("/" + rel) or name == rel:
+                    os.utime(full, (ts, ts))
     tail = str(path)[len(loc):].lstrip("/") or "**/*"
     return os.path.join(local, tail).replace("\\", "/")
+
+
+def _write_frame(conn, frame, db, schema, table, strategy, keys, cd, contract):
+    """Write a frame read on the driver (files read locally: xlsx, fixed width, documents) by
+    the contract's strategy. It was always ``write_pandas(overwrite=True)``, so an appending
+    bronze table kept only the last run's rows and quarantine only the last run's rejects
+    (conformance, 2026-12-11). The frame lands in a staging table and Core's
+    ``write_in_place`` appends, overwrites, merges or closes SCD2 versions from there."""
+    from lakelogic.engines.snowflake import SnowflakeAdapter
+    from snowflake.connector.pandas_tools import write_pandas
+
+    strategy = (strategy or "append").lower()
+    target = f'"{db}"."{schema}"."{table}"'
+    adapter = SnowflakeAdapter(contract)
+    if strategy == "scd2" and not _writes_scd2_in_place(adapter):
+        frame = _apply_scd2_first_load(frame, cd)
+        write_pandas(conn, frame, table_name=table, schema=schema, database=db,
+                     auto_create_table=True, overwrite=True, quote_identifiers=False)
+        return
+    stage = f"{table}__LL_FRAME"
+    write_pandas(conn, frame, table_name=stage, schema=schema, database=db,
+                 auto_create_table=True, overwrite=True, quote_identifiers=False)
+    try:
+        sql, cols = _stamped(conn, f'"{db}"."{schema}"."{stage}"', cd)
+        extra = {}
+        if strategy == "scd2":
+            extra["scd2"] = ((cd.get("materialization") or cd.get("write") or {}).get("scd2")) or {}
+        adapter.write_in_place(conn, sql, target, strategy, merge_keys=keys, columns=cols, **extra)
+    finally:
+        cur = conn.cursor()
+        try:
+            cur.execute(f'DROP TABLE IF EXISTS "{db}"."{schema}"."{stage}"')
+        finally:
+            cur.close()
 
 
 def _stamped(conn, table, cd):
@@ -238,6 +424,32 @@ def _stamp_load_time(df):
     return df
 
 
+def quality_verdict(proc, good, quarantined):
+    """``(run status, run-log outcome, error)`` for a contract that ran, judged by its rejected rows.
+
+    The same rules as LakeLogic's pipeline runner on Databricks, Fabric, Glue and Dataproc:
+
+    - ``quarantine.fail_on_quarantine`` (the system file or the contract): one rejected row fails it;
+    - always: more rows rejected than kept, or every row rejected, fails it.
+
+    The rows are already written when this is asked: good ones in the table, rejected ones in
+    quarantine with their reasons. This runtime calls the processor directly, so until 2026-12-12
+    it checked neither, and a load that kept 6 of 200 rows passed."""
+    if not quarantined:
+        return "ok", "success", None
+    setting = getattr(getattr(proc, "contract", None), "quarantine", None)
+    total = good + quarantined
+    if getattr(setting, "fail_on_quarantine", False):
+        msg = f"{quarantined} of {total} rows were rejected, and fail_on_quarantine is on"
+        return f"failed: {msg}", "failed", ValueError(msg)
+    if quarantined > good:
+        msg = (f"all {total} rows were rejected" if not good
+               else f"{quarantined} of {total} rows were rejected, more than were kept")
+        return f"failed: {msg}; the quarantine table has the reasons", (
+            "mostly_quarantined" if good else "all_rows_quarantined"), None
+    return "ok", "success", None
+
+
 def _log_run(proc, error, log=print, good=0, quarantined=0):
     """One run-log row per contract, as LakeLogic's pipeline runner writes on Databricks and
     Fabric: this runtime calls the processor directly, so without it the domain's
@@ -257,14 +469,23 @@ def _log_run(proc, error, log=print, good=0, quarantined=0):
             # so a Snowflake row means what a Databricks or Fabric row means.
             from lakelogic.pipeline.runner import run_log_status
 
-            all_q = not good and quarantined > 0
-            report["status"] = run_log_status("all_rows_quarantined" if all_q else "success")
-            if all_q:
+            outcome = quality_verdict(proc, good, quarantined)[1]
+            report["status"] = run_log_status(outcome)
+            if outcome == "all_rows_quarantined":
                 report["all_rows_quarantined"] = True
         write_run_log(report, proc.contract, engine_name=proc.engine_name,
                       run_log_mode=getattr(proc, "_run_log_mode", None))
     except Exception as exc:  # noqa: BLE001 - logging must not fail the pipeline
         log(f"    (run log not written: {str(exc)[:160]})")
+
+
+def _judged(proc, entity, layer, good, quarantined, log):
+    """The contract's run status after its rows are written; printed when it failed, and logged."""
+    status, _outcome, rejected = quality_verdict(proc, good, quarantined)
+    if status != "ok":
+        log(f"    {entity:<42} {layer:<7} FAILED{status[6:]}")
+    _log_run(proc, rejected, log, good=good, quarantined=quarantined)
+    return status
 
 
 def _topo(contracts):
@@ -336,10 +557,9 @@ def run_layer(conn, database, sys_yaml, layer, log=print, environment="dev", con
 
     Returns a list of (entity, status, good_count, quarantined_count) tuples.
     """
-    from lakelogic.core.registry import DomainRegistry, table_root
     from lakelogic.core.processor import DataProcessor
+    from lakelogic.core.registry import DomainRegistry, table_root
     from lakelogic.engines.snowflake import SnowflakeAdapter
-    from snowflake.connector.pandas_tools import write_pandas
 
     SnowflakeAdapter.set_shared_connection(conn)   # engine runs on the caller's session
     reg = DomainRegistry.from_yaml(str(sys_yaml), environment=environment, storage_mode="catalog")
@@ -395,13 +615,18 @@ def run_layer(conn, database, sys_yaml, layer, log=print, environment="dev", con
             source_ref = _pd.DataFrame(columns=[f["name"] for f in fields])
         proc = None
         landing = None
+        read_files = False
         try:
             fmt = str(src.get("format") or "").lower()
             if isinstance(source_ref, str) and source_ref.startswith("@"):
-                if fmt in _FILE_FORMATS:
-                    source_ref, engine = _stage_to_local(conn, source_ref), "polars"
+                if _landing_route(fmt) == "local":
+                    # Documents, xml, excel: downloaded, then READ by Core (run_source below).
+                    source_ref, engine, read_files = _stage_to_local(conn, source_ref), "polars", True
                 else:
-                    landing, waiting = _stage_to_table(conn, source_ref, fmt, rc.entity)
+                    fields = [f.get("name") for f in ((cd.get("model") or {}).get("fields") or [])
+                              if isinstance(f, dict) and f.get("name")]
+                    landing, waiting = _stage_to_table(conn, source_ref, fmt, rc.entity,
+                                                       src.get("options") or {}, fields)
                     if not waiting:
                         log(f"    {rc.entity:<42} {layer:<7} no new files")
                         results.append((rc.entity, "ok", 0, 0))
@@ -410,13 +635,18 @@ def run_layer(conn, database, sys_yaml, layer, log=print, environment="dev", con
             proc = DataProcessor(cd, engine=engine)
             strategy = str(((cd.get("materialization") or cd.get("write") or {}).get("strategy")) or "append").lower()
             adapter = getattr(proc, "adapter", None)
-            in_place = engine == "snowflake" and strategy != "scd2" and hasattr(adapter, "write_in_place")
+            in_place = engine == "snowflake" and hasattr(adapter, "write_in_place") and (
+                strategy != "scd2" or _writes_scd2_in_place(adapter))
             if in_place:
                 # Results stay in Snowflake and are counted there: written below, never read here.
                 adapter.keep_results_in_warehouse = True
                 # An incremental source reads only what is newer than this target's latest.
                 adapter.incremental_target = f'"{db}"."{schema}"."{table.upper()}"'
-            good, bad = proc.run(source_ref)
+            # A local path goes to run_source, which reads the files. `run` takes a FRAME:
+            # handed the path string, Core's extraction hook iterated its characters as rows
+            # and `dict(row)` raised "dictionary update sequence element #0 has length 1; 2 is
+            # required" on every pdf / image contract (LakeFreight, 2026-12-10).
+            good, bad = proc.run_source(source_ref) if read_files else proc.run(source_ref)
             if in_place and getattr(adapter, "good_table", None):
                 # IN PLACE: the results are already tables in this session. Written by the
                 # contract's own strategy (append / overwrite / merge on its primary key), and
@@ -428,8 +658,13 @@ def run_layer(conn, database, sys_yaml, layer, log=print, environment="dev", con
                 nb = int(counts.get("bad", 0 if bad is None else len(bad)))
                 if ng:
                     sql, cols = _stamped(conn, adapter.good_table, cd)
+                    extra = {}
+                    if strategy == "scd2":
+                        # Core 2.11.2+: closes the changed row and inserts the next version. Before,
+                        # every run rebuilt the dimension from the latest batch (no version 2 ever).
+                        extra["scd2"] = ((cd.get("materialization") or cd.get("write") or {}).get("scd2")) or {}
                     adapter.write_in_place(conn, sql, f'"{db}"."{schema}"."{table.upper()}"', strategy,
-                                           merge_keys=list(cd.get("primary_key") or []), columns=cols)
+                                           merge_keys=list(cd.get("primary_key") or []), columns=cols, **extra)
                 if nb:
                     _qname = str(getattr(reg.storage, "quarantine_table_name", None) or "quarantine_{table}")
                     sql, cols = _stamped(conn, adapter.bad_table, cd)
@@ -438,32 +673,30 @@ def run_layer(conn, database, sys_yaml, layer, log=print, environment="dev", con
                                            "append", columns=cols)
                 log(f"    {rc.entity:<42} {layer:<7} good={ng:<6} quarantined={nb}")
                 _clear_landing(conn, landing)
-                results.append((rc.entity, "ok", ng, nb))
-                _log_run(proc, None, log, good=ng, quarantined=nb)
+                results.append((rc.entity, _judged(proc, rc.entity, layer, ng, nb, log), ng, nb))
                 return results[0]
             if engine == "polars":
                 good = None if good is None else good.to_pandas()
                 bad = None if bad is None else bad.to_pandas()
             good = _coerce_datetimes(good, cd)
-            good = _apply_scd2_first_load(good, cd)
             good = _stamp_load_time(good)
             ng = 0 if good is None else len(good)
             nb = 0 if bad is None else len(bad)
             if ng:
                 # Unquoted, so the columns fold to UPPER like every other Snowflake name and
                 # the next layer's contract (lowercase) matches them.
-                write_pandas(conn, good, table_name=table.upper(), schema=schema, database=db,
-                             auto_create_table=True, overwrite=True, quote_identifiers=False)
+                _write_frame(conn, good, db, schema, table.upper(), strategy,
+                             list(cd.get("primary_key") or []), cd, proc.contract)
             if nb:
-                # Rejected rows sit in the DOMAIN schema as quarantine_<table> (every platform).
+                # Rejected rows sit in the DOMAIN schema as quarantine_<table> (every platform),
+                # appended like the in-place path's.
                 _qname = str(getattr(reg.storage, "quarantine_table_name", None) or "quarantine_{table}")
-                write_pandas(conn, bad, table_name=_qname.format(table=table, domain=schema.lower()).upper(),
-                             schema=q_schema, database=q_db, auto_create_table=True, overwrite=True,
-                             quote_identifiers=False)
+                _write_frame(conn, bad, q_db, q_schema,
+                             _qname.format(table=table, domain=schema.lower()).upper(), "append", [], cd,
+                             proc.contract)
             log(f"    {rc.entity:<42} {layer:<7} good={ng:<6} quarantined={nb}")
             _clear_landing(conn, landing)
-            results.append((rc.entity, "ok", ng, nb))
-            _log_run(proc, None, log, good=ng, quarantined=nb)
+            results.append((rc.entity, _judged(proc, rc.entity, layer, ng, nb, log), ng, nb))
         except Exception as e:
             log(f"    {rc.entity:<42} {layer:<7} FAILED: {str(e)[:180]}")
             results.append((rc.entity, f"failed: {str(e)[:180]}", 0, 0))
@@ -478,7 +711,10 @@ def run_layer(conn, database, sys_yaml, layer, log=print, environment="dev", con
     level = {}
     for c in contracts:  # _topo order: a contract's dependencies come before it
         level[c.entity] = 1 + max([level[d] for d in (c.depends_on or []) if d in names] or [-1])
-    workers = max(1, int(os.environ.get("LAKELOGIC_PARALLEL_CONTRACTS", "8")))
+    # No cap by default (owner, 2026-12-11): a wave's tables all start, and the warehouse queues
+    # what it cannot run yet. LAKELOGIC_PARALLEL_CONTRACTS still sets one (1 = one at a time).
+    cap = os.environ.get("LAKELOGIC_PARALLEL_CONTRACTS", "")
+    workers = max(1, int(cap)) if cap.strip() else max(1, len(contracts))
     outer_conn = conn
     parallel = workers > 1 and new_conn is not None and _can_connect(new_conn, log)
     from concurrent.futures import ThreadPoolExecutor
@@ -488,7 +724,7 @@ def run_layer(conn, database, sys_yaml, layer, log=print, environment="dev", con
         if not parallel:
             results += [_one(c) for c in batch]
             continue
-        with ThreadPoolExecutor(max_workers=min(workers, len(batch))) as pool:
+        with ThreadPoolExecutor(max_workers=max(1, min(workers, len(batch)))) as pool:
             results += list(pool.map(_one, batch))
     # Back to the pool for the next layer: opening and setting up a session per worker per
     # layer was ~80 statements a system (2026-11-02). Closed when the process ends.

@@ -11,6 +11,8 @@ info:
   table_name: '{gold_layer}_fact_email_campaigns'
   system: hubspot
   domain: marketing
+  data_product: cross_channel_campaign_performance
+  data_product_output: gold_fact_email_campaigns
 
 model:
   fields:
