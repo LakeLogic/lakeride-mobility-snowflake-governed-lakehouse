@@ -4,7 +4,7 @@
 
 Detailed examples and repository layout for the LakeRide reference lakehouse on Snowflake.
 
-> Current inventory: 158 contracts across seven domains, including Business/Salesforce. There are 14 source-system trees plus the Shared registry. The contracts are identical to the [Databricks reference project](https://github.com/LakeLogic/lakeride-mobility-databricks-governed-lakehouse); only `_system.yaml` platform settings and `platform/snowflake/` differ.
+> Current inventory: 163 contracts across seven domains, including Business/Salesforce. There are 14 source-system trees plus the Shared registry. The contracts are identical to the [Databricks reference project](https://github.com/LakeLogic/lakeride-mobility-databricks-governed-lakehouse); only `_system.yaml` platform settings and `platform/snowflake/` differ.
 
 ## Domain boundaries
 
@@ -33,8 +33,8 @@ Source-processing domains use the medallion pattern — Bronze (raw, all-string,
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_architecture_dark.png">
-  <img alt="LakeRide architecture: one set of contracts drives domain databases, shared Gold, quarantine and run metadata on Snowflake" src="images/lakeride_architecture_light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_systems_dark.svg">
+  <img alt="LakeRide domains and the shared data products that read from them" src="images/lakeride_systems_light.svg">
 </picture>
 
 Source-processing domains own their Bronze, Silver and Gold definitions. Shared settings
@@ -42,7 +42,7 @@ are inherited from `_domain.yaml` and `_system.yaml`; each contract keeps its
 dataset-specific rules beside the team that understands the data. Shared Gold
 products read other domains' outputs directly and own no sources.
 
-The 158 contracts cover CSV, JSON, PDF, image and Word input, external Python logic,
+The 163 contracts cover CSV, JSON, PDF, image and Word input, external Python logic,
 cross-domain Gold products, row-level lineage tags, freshness and volume SLOs, and SCD
 Type 2 dimensions (tracked columns, surrogate keys, effective dates, current-version
 flags and an unknown member).
@@ -100,11 +100,6 @@ Domains: marketplace, marketing, payments, operations, business,
 Account objects: LAKELOGIC_LAKEHOUSE_WH warehouse, LAKELOGIC_LAKEHOUSE_POOL compute pool
 ```
 
-![One database per domain in Snowsight](images/snowflake_domain_databases.png)
-
-*LakeRide reference project · synthetic data. In Snowsight after a run: a database per
-domain, each with its own layer, quarantine, run-log and landing schemas.*
-
 ## Configuration
 
 The deployment target in `platform/snowflake/deploy/deployment_targets.json` names the
@@ -125,10 +120,6 @@ install from the wheels in the `"pipeline"."wheels"` stage instead.
 - SLO results in `LAKELOGIC`, written when `pl_monitor_slo` runs
 - `QUARANTINE.*`: rejected rows, each with the rule it failed and its category
 - Snowsight task history for each task graph
-
-![Quarantined rows in Snowsight](images/snowflake_quarantine_rows.png)
-
-*LakeRide reference project · synthetic data, seeded with deliberately invalid rows.*
 
 **Reporting to LakeLogic Platform is not yet available on Snowflake.** Nothing leaves
 the account.
