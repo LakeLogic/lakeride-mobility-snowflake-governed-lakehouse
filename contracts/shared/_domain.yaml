@@ -1,5 +1,4 @@
 domain: shared
-description: "Brings several domains together to show revenue, marketplace health and each driver in full."
 
 # ── Domain Ownership ────────────────────────────────────────────────────────
 # Platform Data Engineering builds and runs the cross-domain Gold marts. Each mart

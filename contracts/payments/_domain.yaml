@@ -4,7 +4,6 @@
 # governance seal: sha256:f73b1d4ee46b840f739932844b48ac4c237a543305f8673f2258a48d95d17a7c
 # source: estate snapshot snap-8db66a0e80c042cd
 domain: payments
-description: "Charges riders, pays drivers, and handles refunds and driver expenses."
 
 # ── Domain Ownership ────────────────────────────────────────────────────────
 ownership:
